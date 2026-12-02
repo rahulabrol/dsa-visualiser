@@ -1,0 +1,39 @@
+# DSA Visualiser
+
+A free, open-source app for **learning Data Structures & Algorithms by watching them run step by
+step**, then practising them. It runs on Android, iOS and the web from one Kotlin Multiplatform
+codebase, works fully offline, and has no ads, no tracking and no login.
+
+> Status: early development (Phase 0). See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Download
+- **Android:** grab the latest APK from [Releases](../../releases)
+- **Web:** coming with v0.1 (GitHub Pages)
+
+## Tech
+Kotlin Multiplatform · Compose Multiplatform · targets Android (minSdk 24), iOS, Web (Wasm/JS).
+
+| Module | Purpose |
+|---|---|
+| [`shared`](shared/src) | Pure-Kotlin algorithms that emit step-by-step traces, plus practice logic |
+| [`composeApp`](composeApp/src) | Compose UI shared across Android, iOS and Web |
+| [`iosApp`](iosApp) | iOS entry point (Xcode) |
+| [`server`](server/src) | Optional Ktor server (the app never depends on it) |
+
+## Build
+Requires **JDK 17**.
+
+```shell
+./gradlew :composeApp:assembleDebug                 # Android APK
+./gradlew :composeApp:wasmJsBrowserDevelopmentRun   # Web (Wasm)
+./gradlew :shared:allTests                          # Tests
+```
+iOS: open `iosApp/` in Xcode and run.
+
+## Contributing
+Contributions are welcome, especially new algorithm visualisations, practice questions and
+translations. Please read [CLAUDE.md](CLAUDE.md) for the project rules (architecture, testing,
+accessibility) before opening a PR.
+
+## License
+[Apache-2.0](LICENSE)
