@@ -151,7 +151,7 @@ private fun handleKey(key: Key, state: PlayerUiState, actions: PlayerActions): B
 
 @Composable
 private fun Header(info: AlgorithmInfo, onRandomise: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             textOf(info.nameKey),
             style = MaterialTheme.typography.titleLarge,
