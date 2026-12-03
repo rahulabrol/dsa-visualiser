@@ -19,29 +19,44 @@ object ArrayLimits {
  * @property ids a stable identity for the element at each index. A [ArrayAction.Swap] moves ids
  *   with their values, so the UI can animate the same bar sliding to its new place (values alone
  *   cannot tell duplicates apart). Starts as `0, 1, 2, ...`.
- * @property sorted indices known to be in their final position (rendered with a distinct
- *   pattern and label, not colour alone).
+ * @property sorted indices known to be in their final position (shown with a tick as well as
+ *   colour).
+ * @property pointers the algorithm's index variables, by the name used in its pseudocode
+ *   (e.g. `j`, `j+1`). Names are code identifiers, so they are not translated.
  */
 data class ArrayState(
     val values: List<Int>,
     val ids: List<Int> = values.indices.toList(),
     val sorted: Set<Int> = emptySet(),
+    val pointers: Map<String, Int> = emptyMap(),
 ) {
     init {
         require(ids.size == values.size) { "ids and values must have the same size" }
     }
 }
 
-/** Actions on an [ArrayState]. Highlighting comes from the current action, not from the state. */
-sealed interface ArrayAction : Action<ArrayState> {
+/**
+ * Actions on an [ArrayState]. Highlighting comes from the current action, not from the state.
+ * Every action can also move the pointers in the same step: [pointers] replaces them, `null`
+ * leaves them as they are.
+ */
+sealed class ArrayAction : Action<ArrayState> {
+    abstract val pointers: Map<String, Int>?
 
-    /** Look at two indices; no change. */
-    data class Compare(val i: Int, val j: Int) : ArrayAction {
-        override fun applyTo(state: ArrayState) = state
+    protected abstract fun change(state: ArrayState): ArrayState
+
+    final override fun applyTo(state: ArrayState): ArrayState {
+        val changed = change(state)
+        return if (pointers == null) changed else changed.copy(pointers = pointers!!)
     }
 
-    data class Swap(val i: Int, val j: Int) : ArrayAction {
-        override fun applyTo(state: ArrayState): ArrayState {
+    /** Look at two indices; values do not change. */
+    data class Compare(val i: Int, val j: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState) = state
+    }
+
+    data class Swap(val i: Int, val j: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState): ArrayState {
             val values = state.values.toMutableList()
             values[i] = values[j].also { values[j] = values[i] }
             val ids = state.ids.toMutableList()
@@ -51,15 +66,18 @@ sealed interface ArrayAction : Action<ArrayState> {
     }
 
     /** Overwrite one value; the element keeps its identity (the bar grows or shrinks in place). */
-    data class Set(val index: Int, val value: Int) : ArrayAction {
-        override fun applyTo(state: ArrayState): ArrayState {
+    data class Set(val index: Int, val value: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState): ArrayState {
             val values = state.values.toMutableList()
             values[index] = value
             return state.copy(values = values)
         }
     }
 
-    data class MarkSorted(val indices: kotlin.collections.Set<Int>) : ArrayAction {
-        override fun applyTo(state: ArrayState) = state.copy(sorted = state.sorted + indices)
+    data class MarkSorted(
+        val indices: kotlin.collections.Set<Int>,
+        override val pointers: Map<String, Int>? = null,
+    ) : ArrayAction() {
+        override fun change(state: ArrayState) = state.copy(sorted = state.sorted + indices)
     }
 }

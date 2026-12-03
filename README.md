@@ -37,3 +37,7 @@ accessibility) before opening a PR.
 
 ## License
 [Apache-2.0](LICENSE)
+
+Bundled font: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) v2.304, used for
+pseudocode. Licensed under the [SIL Open Font License 1.1](docs/licenses/JetBrainsMono-OFL.txt).
+It is subset to Latin characters and has ligatures removed, so code reads exactly as typed.

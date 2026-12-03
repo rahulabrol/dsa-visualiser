@@ -32,6 +32,14 @@ class ArrayModelTest {
     }
 
     @Test
+    fun pointersMoveWithTheActionOrStay() {
+        val moved = ArrayAction.Compare(0, 1, mapOf("j" to 0)).applyTo(start)
+        assertEquals(mapOf("j" to 0), moved.pointers)
+        assertEquals(moved.pointers, ArrayAction.Swap(0, 1).applyTo(moved).pointers)
+        assertEquals(emptyMap(), ArrayAction.MarkSorted(setOf(0), emptyMap()).applyTo(moved).pointers)
+    }
+
+    @Test
     fun limits() {
         assertNull(ArrayLimits.validate(emptyList()))
         assertNull(ArrayLimits.validate(listOf(ArrayLimits.MIN_VALUE, ArrayLimits.MAX_VALUE)))

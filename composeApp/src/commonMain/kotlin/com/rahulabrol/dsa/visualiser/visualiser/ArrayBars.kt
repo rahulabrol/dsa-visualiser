@@ -1,7 +1,7 @@
 package com.rahulabrol.dsa.visualiser.visualiser
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -20,27 +20,34 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
 import com.rahulabrol.dsa.visualiser.core.ArrayState
 import com.rahulabrol.dsa.visualiser.player.Highlight
+import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.theme.LocalVisualPalette
 import com.rahulabrol.dsa.visualiser.theme.VisualPalette
-import kotlin.math.PI
+import com.rahulabrol.dsa.visualiser.theme.codeFontFamily
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
-/** How an element is drawn. Each role has a distinct shape cue besides its colour. */
+/** How high a swapping block lifts, and how high a compared block is raised. */
+private const val LIFT_DP = 30f
+private const val RAISE_DP = 8f
+
+/** How an element is drawn. Every role other than idle also has a non-colour cue. */
 enum class BarRole { IDLE, COMPARE, SWAP, CHANGED, SORTED }
 
 internal fun roleAt(index: Int, array: ArrayState, highlight: Highlight): BarRole = when (index) {
@@ -51,15 +58,35 @@ internal fun roleAt(index: Int, array: ArrayState, highlight: Highlight): BarRol
     else -> BarRole.IDLE
 }
 
+internal fun VisualPalette.fillOf(role: BarRole) = when (role) {
+    BarRole.IDLE -> idle
+    BarRole.COMPARE -> compare
+    BarRole.SWAP, BarRole.CHANGED -> swap
+    BarRole.SORTED -> sorted
+}
+
+internal fun VisualPalette.textOn(role: BarRole) = when (role) {
+    BarRole.IDLE -> onIdle
+    BarRole.COMPARE -> onCompare
+    BarRole.SWAP, BarRole.CHANGED -> onSwap
+    BarRole.SORTED -> onSorted
+}
+
 /**
- * Where every element (by id) is at one instant. Positions are fractional slots so that a frame
- * captured mid-animation can be the start of the next animation: motion never jumps.
+ * Where every element (by id) and every pointer (by name) is at one instant. Positions are
+ * fractional slots, so a frame captured mid-animation can start the next animation: motion
+ * never jumps, even when the learner taps quickly.
+ *
+ * @property raise vertical offset in units of the raise height (1 = picked up for comparison).
  */
 private class Frame(
     val slot: FloatArray,
     val value: FloatArray,
-    val lift: FloatArray,
-    val color: Array<Color>,
+    val raise: FloatArray,
+    val fill: Array<Color>,
+    val text: Array<Color>,
+    val pointers: Map<String, Float>,
+    val pointerAlpha: Map<String, Float>,
 ) {
     val size get() = slot.size
 }
@@ -68,42 +95,63 @@ private fun frameOf(array: ArrayState, highlight: Highlight, palette: VisualPale
     val n = array.values.size
     val slot = FloatArray(n)
     val value = FloatArray(n)
-    val color = Array(n) { palette.idle }
+    val raise = FloatArray(n)
+    val fill = Array(n) { palette.idle }
+    val text = Array(n) { palette.onIdle }
     array.ids.forEachIndexed { index, id ->
+        val role = roleAt(index, array, highlight)
         slot[id] = index.toFloat()
         value[id] = array.values[index].toFloat()
-        color[id] = palette.colorOf(roleAt(index, array, highlight))
+        raise[id] = if (role == BarRole.COMPARE || role == BarRole.SWAP) 1f else 0f
+        fill[id] = palette.fillOf(role)
+        text[id] = palette.textOn(role)
     }
-    return Frame(slot, value, FloatArray(n), color)
+    val pointers = array.pointers.mapValues { it.value.toFloat() }
+    return Frame(slot, value, raise, fill, text, pointers, pointers.mapValues { 1f })
 }
 
-private fun VisualPalette.colorOf(role: BarRole) = when (role) {
-    BarRole.IDLE -> idle
-    BarRole.COMPARE -> compare
-    BarRole.SWAP, BarRole.CHANGED -> swap
-    BarRole.SORTED -> sorted
-}
-
-/** Height (in slots of [maxLift]) an element rises while travelling, so crossing bars stay distinct. */
-private fun arcLift(from: Float, to: Float, t: Float): Float =
-    if (to > from) sin(PI.toFloat() * t) else 0f
-
-/** Colour changes land early so the learner sees *which* bars are involved before they move. */
-private fun colorProgress(t: Float) = min(1f, t / 0.3f)
-
-private fun interpolate(a: Frame, b: Frame, t: Float): Frame {
-    val ct = colorProgress(t)
+/**
+ * The frame at progress [t] of the move from [a] to [b]. [swapping] elements follow the
+ * lift–slide–settle path; [liftOf] reports how high each one is lifted (for draw order).
+ */
+private fun interpolate(a: Frame, b: Frame, t: Float, swapping: Boolean, liftOf: FloatArray? = null): Frame {
+    val e = Motion.ease(t)
+    val c = Motion.color(t)
+    val slot = FloatArray(b.size) { id ->
+        val moving = a.slot[id] != b.slot[id]
+        val p = if (swapping && moving) Motion.slide(t) else e
+        if (liftOf != null) liftOf[id] = if (swapping && b.slot[id] > a.slot[id]) Motion.lift(t) else 0f
+        lerp(a.slot[id], b.slot[id], p)
+    }
+    val names = a.pointers.keys + b.pointers.keys
+    val pointers = names.associateWith { name ->
+        val from = a.pointers[name]
+        val to = b.pointers[name]
+        when {
+            from != null && to != null -> lerp(from, to, e)
+            else -> to ?: from!!
+        }
+    }
+    val pointerAlpha = names.associateWith { name ->
+        val from = a.pointerAlpha[name] ?: 0f
+        val to = if (name in b.pointers) 1f else 0f
+        lerp(from, to, e)
+    }
     return Frame(
-        slot = FloatArray(b.size) { lerp(a.slot[it], b.slot[it], t) },
-        value = FloatArray(b.size) { lerp(a.value[it], b.value[it], t) },
-        lift = FloatArray(b.size) { a.lift[it] * (1 - t) + arcLift(a.slot[it], b.slot[it], t) },
-        color = Array(b.size) { lerp(a.color[it], b.color[it], ct) },
+        slot = slot,
+        value = FloatArray(b.size) { lerp(a.value[it], b.value[it], e) },
+        raise = FloatArray(b.size) { lerp(a.raise[it], b.raise[it], e) },
+        fill = Array(b.size) { lerp(a.fill[it], b.fill[it], c) },
+        text = Array(b.size) { lerp(a.text[it], b.text[it], c) },
+        pointers = pointers.filterKeys { (pointerAlpha[it] ?: 0f) > 0.01f },
+        pointerAlpha = pointerAlpha.filterValues { it > 0.01f },
     )
 }
 
 /**
- * Animated bar chart of an [ArrayState]. Bars are drawn on one Canvas (cheap on low-end phones)
- * and animated with a single progress value per step.
+ * Animated view of an [ArrayState]: flat rounded blocks whose height shows the value, index labels
+ * under each position, and the algorithm's pointers (`j`, `j+1`, …) gliding beneath.
+ * Drawn on one Canvas with one progress value per step, so it stays smooth on low-end phones.
  *
  * @param animationMs duration of the move into [array]; set by the player for the current speed.
  * @param description accessibility text describing the current array.
@@ -117,11 +165,13 @@ fun ArrayBars(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalVisualPalette.current
-    val textMeasurer = rememberTextMeasurer(cacheSize = 2 * 64 + 8)
+    val code = codeFontFamily()
+    val textMeasurer = rememberTextMeasurer(cacheSize = 2 * 64 + 16)
     val target = remember(array, highlight, palette) { frameOf(array, highlight, palette) }
 
     var from by remember { mutableStateOf(target) }
     var to by remember { mutableStateOf(target) }
+    var swapping by remember { mutableStateOf(false) }
     val progress = remember { Animatable(1f) }
 
     LaunchedEffect(target) {
@@ -131,151 +181,132 @@ fun ArrayBars(
             progress.snapTo(1f)
             return@LaunchedEffect
         }
-        // Start from wherever the bars are right now, even mid-animation.
-        from = interpolate(from, to, progress.value)
+        // Start from wherever things are right now, even mid-animation: a block caught mid-lift
+        // keeps its height and settles from there.
+        val lift = FloatArray(to.size)
+        val now = interpolate(from, to, progress.value, swapping, lift)
+        for (id in 0 until now.size) now.raise[id] += lift[id] * LIFT_DP / RAISE_DP
+        from = now
         to = target
+        swapping = highlight.swapping.isNotEmpty()
         progress.snapTo(0f)
-        progress.animateTo(1f, tween(durationMillis = animationMs, easing = FastOutSlowInEasing))
+        progress.animateTo(1f, tween(durationMillis = animationMs, easing = LinearEasing))
     }
 
     Canvas(modifier.semantics { contentDescription = description }) {
         val t = progress.value
-        val frame = if (to.size == from.size) interpolate(from, to, t) else to
-        drawBars(frame, array, highlight, t, palette, textMeasurer)
+        val lift = FloatArray(to.size)
+        val frame = if (to.size == from.size) interpolate(from, to, t, swapping, lift) else to
+        drawStage(frame, lift, array, highlight, t, palette, textMeasurer, code)
     }
 }
 
-private fun DrawScope.drawBars(
+private fun DrawScope.drawStage(
     frame: Frame,
+    lift: FloatArray,
     array: ArrayState,
     highlight: Highlight,
     t: Float,
     palette: VisualPalette,
     textMeasurer: TextMeasurer,
+    code: FontFamily,
 ) {
     val n = frame.size
     if (n == 0) return
 
-    val arrowArea = 30.dp.toPx()
-    val valueArea = 18.dp.toPx()
-    val indexArea = 18.dp.toPx()
-    val markerArea = 14.dp.toPx()
-    val baseline = size.height - indexArea - markerArea
-    val maxLift = min(22.dp.toPx(), arrowArea * 0.8f)
-    val maxBarHeight = (baseline - arrowArea - valueArea).coerceAtLeast(1f)
-    val minBarHeight = 6.dp.toPx()
+    // Vertical bands, top to bottom: lift room, blocks, baseline, index row, pointer row.
+    val liftHeight = LIFT_DP.dp.toPx()
+    val raiseHeight = RAISE_DP.dp.toPx()
+    val indexRow = 20.dp.toPx()
+    val pointerRow = 34.dp.toPx()
+    val baseline = size.height - indexRow - pointerRow
+    val maxBlock = (baseline - liftHeight - raiseHeight - 20.dp.toPx()).coerceAtLeast(1f)
 
-    val slotWidth = size.width / n
-    val barWidth = max(2f, slotWidth * 0.72f)
-    val corner = CornerRadius(min(barWidth * 0.2f, 4.dp.toPx()))
-    val showValues = slotWidth >= 20.dp.toPx()
+    // Horizontal: slots are capped so a wide screen shows a calm, centred row, not giant slabs.
+    val slotWidth = min(size.width / n, 84.dp.toPx())
+    val left0 = (size.width - slotWidth * n) / 2
+    val blockWidth = max(2f, slotWidth * 0.76f)
+    val corner = CornerRadius(min(blockWidth * 0.2f, 10.dp.toPx()))
+    fun centerOf(slot: Float) = left0 + slotWidth * slot + slotWidth / 2
+
+    val valuesInside = blockWidth >= 26.dp.toPx()
+    val valuesAbove = !valuesInside && slotWidth >= 18.dp.toPx()
     val showIndices = slotWidth >= 16.dp.toPx()
+    val showPointerNames = slotWidth >= 26.dp.toPx()
+    val minBlock = if (valuesInside) 30.dp.toPx() else 4.dp.toPx()
     val maxValue = max(1, array.values.maxOrNull() ?: 1).toFloat()
-    val labelStyle = TextStyle(fontSize = 12.sp, color = palette.label)
-    val indexStyle = TextStyle(fontSize = 11.sp, color = palette.label)
+    val valueStyle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    val indexStyle = TextStyle(fontSize = 12.sp, color = palette.label, fontFamily = code)
+    val pointerStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = code)
 
-    fun slotCenter(slot: Float) = slotWidth * slot + slotWidth / 2
+    // Baseline: a thin floor the blocks stand on.
+    drawLine(
+        palette.baseline,
+        Offset(left0, baseline + 1.dp.toPx()),
+        Offset(left0 + slotWidth * n, baseline + 1.dp.toPx()),
+        strokeWidth = 1.dp.toPx(),
+    )
 
     // Index labels stay fixed: positions don't move, elements travel between them.
     if (showIndices) {
         for (i in 0 until n) {
             val layout = textMeasurer.measure(i.toString(), indexStyle)
-            drawText(layout, topLeft = Offset(slotCenter(i.toFloat()) - layout.size.width / 2, baseline + 2.dp.toPx()))
+            drawText(layout, topLeft = Offset(centerOf(i.toFloat()) - layout.size.width / 2f, baseline + 5.dp.toPx()))
         }
     }
 
-    // Draw resting bars first and travelling bars last, so movers pass in front.
     val indexOfId = IntArray(n).also { inv -> array.ids.forEachIndexed { index, id -> inv[id] = index } }
-    val order = (0 until n).sortedBy { id -> frame.lift[id] + if (frame.slot[id] % 1f != 0f) 0.001f else 0f }
+    // Resting blocks first, lifted ones last, so a travelling block passes in front.
+    val order = (0 until n).sortedBy { lift[it] }
     for (id in order) {
         val index = indexOfId[id]
         val role = roleAt(index, array, highlight)
-        val height = minBarHeight + (frame.value[id] / maxValue) * (maxBarHeight - minBarHeight)
-        val left = slotCenter(frame.slot[id]) - barWidth / 2
-        val bottom = baseline - frame.lift[id] * maxLift
+        val pulse = if (index in highlight.justSorted) Motion.settlePulse(t) * 0.06f else 0f
+        val height = (minBlock + (frame.value[id] / maxValue) * (maxBlock - minBlock)) * (1 + pulse)
+        val width = blockWidth * (1 + pulse * 0.5f)
+        val left = centerOf(frame.slot[id]) - width / 2
+        val bottom = baseline - frame.raise[id] * raiseHeight - lift[id] * liftHeight
         val top = bottom - height
-        val barSize = Size(barWidth, height)
+        drawRoundRect(frame.fill[id], Offset(left, top), Size(width, height), corner)
 
-        drawRoundRect(frame.color[id], Offset(left, top), barSize, corner)
-
-        if (role == BarRole.SORTED) drawSortedPattern(left, top, barSize, palette)
-        if (role == BarRole.COMPARE || role == BarRole.SWAP || role == BarRole.CHANGED) {
-            drawRoundRect(palette.outline, Offset(left, top), barSize, corner, style = Stroke(2.dp.toPx()))
+        if (valuesInside) {
+            val layout = textMeasurer.measure(array.values[index].toString(), valueStyle.copy(color = frame.text[id]))
+            drawText(layout, topLeft = Offset(left + width / 2 - layout.size.width / 2f, top + 6.dp.toPx()))
+        } else if (valuesAbove) {
+            val layout = textMeasurer.measure(array.values[index].toString(), indexStyle)
+            drawText(layout, topLeft = Offset(left + width / 2 - layout.size.width / 2f, top - layout.size.height - 2.dp.toPx()))
         }
-        if (index in highlight.justSorted) {
-            // A glow that fades out marks the moment an element locks into place.
-            val glow = 4.dp.toPx() * (1 - t) + 2.dp.toPx()
-            drawRoundRect(
-                palette.sorted.copy(alpha = 1 - t * 0.6f),
-                Offset(left - glow, top - glow),
-                Size(barWidth + 2 * glow, height + 2 * glow),
-                corner,
-                style = Stroke(2.dp.toPx()),
-            )
-        }
-        if (showValues) {
-            val layout = textMeasurer.measure(array.values[index].toString(), labelStyle)
-            drawText(layout, topLeft = Offset(left + barWidth / 2 - layout.size.width / 2, top - layout.size.height - 2.dp.toPx()))
-        }
+        if (role == BarRole.SORTED) drawTick(left + width / 2, bottom - 9.dp.toPx(), min(width * 0.5f, 10.dp.toPx()), frame.text[id])
     }
 
-    // Markers under the highlighted indices (shape, not just colour).
-    val markerY = baseline + indexArea + markerArea / 2
-    highlight.comparing.forEach { drawUpTriangle(slotCenter(it.toFloat()), markerY, palette.outline) }
-    highlight.swapping.forEach { drawUpTriangle(slotCenter(it.toFloat()), markerY, palette.outline) }
-    highlight.changed.forEach { drawUpTriangle(slotCenter(it.toFloat()), markerY, palette.outline) }
-
-    if (highlight.swapping.size == 2) {
-        val (a, b) = highlight.swapping.sorted()
-        drawSwapArrow(slotCenter(a.toFloat()), slotCenter(b.toFloat()), arrowArea, palette.outline, alpha = colorProgress(t))
+    // Pointers: a caret and the variable name from the pseudocode, gliding under the elements.
+    val caretTop = baseline + indexRow + 2.dp.toPx()
+    frame.pointers.forEach { (name, slot) ->
+        val alpha = frame.pointerAlpha[name] ?: 1f
+        val color = palette.pointer.copy(alpha = alpha)
+        val x = centerOf(slot)
+        val s = 4.5.dp.toPx()
+        drawPath(Path().apply { moveTo(x, caretTop); lineTo(x + s, caretTop + s * 1.3f); lineTo(x - s, caretTop + s * 1.3f); close() }, color)
+        if (showPointerNames) {
+            val layout = textMeasurer.measure(name, pointerStyle.copy(color = color))
+            drawText(layout, topLeft = Offset(x - layout.size.width / 2f, caretTop + s * 1.3f + 2.dp.toPx()))
+        }
     }
 }
 
-/** Diagonal stripes plus a tick: "sorted" is readable without seeing green. */
-private fun DrawScope.drawSortedPattern(left: Float, top: Float, barSize: Size, palette: VisualPalette) {
-    val stripe = palette.onBar.copy(alpha = 0.3f)
-    val gap = 7.dp.toPx()
-    clipRect(left, top, left + barSize.width, top + barSize.height) {
-        var x = left - barSize.height
-        while (x < left + barSize.width) {
-            drawLine(stripe, Offset(x, top + barSize.height), Offset(x + barSize.height, top), strokeWidth = 1.5.dp.toPx())
-            x += gap
-        }
+private fun DrawScope.drawTick(cx: Float, cy: Float, size: Float, color: Color) {
+    if (size < 5.dp.toPx()) return
+    val tick = Path().apply {
+        moveTo(cx - size / 2, cy)
+        lineTo(cx - size / 8, cy + size / 3)
+        lineTo(cx + size / 2, cy - size / 3)
     }
-    val tickSize = min(barSize.width * 0.6f, 10.dp.toPx())
-    if (tickSize >= 6.dp.toPx() && barSize.height >= tickSize * 1.6f) {
-        val cx = left + barSize.width / 2
-        val cy = top + barSize.height - tickSize
-        val tick = Path().apply {
-            moveTo(cx - tickSize / 2, cy)
-            lineTo(cx - tickSize / 8, cy + tickSize / 3)
-            lineTo(cx + tickSize / 2, cy - tickSize / 3)
-        }
-        drawPath(tick, palette.onBar, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    }
+    drawPath(tick, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-private fun DrawScope.drawUpTriangle(cx: Float, cy: Float, color: Color) {
-    val s = 5.dp.toPx()
-    drawPath(Path().apply { moveTo(cx, cy - s); lineTo(cx + s, cy + s * 0.7f); lineTo(cx - s, cy + s * 0.7f); close() }, color)
-}
-
-/** A curved double-headed arrow over the two elements being swapped. */
-private fun DrawScope.drawSwapArrow(x1: Float, x2: Float, area: Float, color: Color, alpha: Float) {
-    val c = color.copy(alpha = alpha)
-    val y = area - 4.dp.toPx()
-    val apex = 4.dp.toPx()
-    val control = Offset((x1 + x2) / 2, 2 * apex - y) // puts the curve's highest point at apex
-    val stroke = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-    drawPath(Path().apply { moveTo(x1, y); quadraticTo(control.x, control.y, x2, y) }, c, style = stroke)
-    drawArrowHead(tip = Offset(x1, y), from = control, color = c, stroke = stroke)
-    drawArrowHead(tip = Offset(x2, y), from = control, color = c, stroke = stroke)
-}
-
-private fun DrawScope.drawArrowHead(tip: Offset, from: Offset, color: Color, stroke: Stroke) {
-    val dir = (tip - from).let { it / it.getDistance() }
-    val length = 7.dp.toPx()
-    val back = tip - dir * length
-    val normal = Offset(-dir.y, dir.x) * (length * 0.55f)
-    drawPath(Path().apply { moveTo(back.x + normal.x, back.y + normal.y); lineTo(tip.x, tip.y); lineTo(back.x - normal.x, back.y - normal.y) }, color, style = stroke)
+@Preview
+@Composable
+private fun ArrayBarsPreview() = AppTheme {
+    val trace = BubbleSort.trace(BubbleSort.sampleInput())
+    ArrayBars(trace.stateAt(2), Highlight.of(trace.steps[1]), 0, "")
 }

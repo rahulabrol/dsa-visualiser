@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +51,7 @@ import com.rahulabrol.dsa.visualiser.core.AlgorithmInfo
 import com.rahulabrol.dsa.visualiser.player.PlayerActions
 import com.rahulabrol.dsa.visualiser.player.PlayerControls
 import com.rahulabrol.dsa.visualiser.player.RandomiseButton
+import com.rahulabrol.dsa.visualiser.player.Speed
 import com.rahulabrol.dsa.visualiser.player.PlayerUiState
 import com.rahulabrol.dsa.visualiser.player.PlayerViewModel
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
@@ -102,9 +105,11 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1.4f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Header(info, actions.randomise)
-                    Bars(state, Modifier.weight(1f).fillMaxWidth())
-                    ExplanationCard(state)
+                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
+                    }
                     Legend()
+                    ExplanationCard(state)
                     Controls(state, actions)
                 }
                 Column(
@@ -124,21 +129,25 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Header(info, actions.randomise)
-                    Bars(state, Modifier.fillMaxWidth().height(210.dp))
+                    Bars(state, Modifier.fillMaxWidth().height(236.dp))
                     ExplanationCard(state)
                     PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
                     Legend()
                     Facts(info)
                 }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                 Controls(state, actions)
             }
         }
     }
 }
 
-/** Space/K play-pause, arrows step, Home/End jump. For web and keyboard users. */
+/** Space/K play-pause, arrows step, Home/End jump, +/- speed. For web and keyboard users. */
 private fun handleKey(key: Key, state: PlayerUiState, actions: PlayerActions): Boolean {
+    val speeds = Speed.entries
     when (key) {
+        Key.Equals, Key.Plus, Key.NumPadAdd -> actions.setSpeed(speeds[minOf(state.speed.ordinal + 1, speeds.lastIndex)])
+        Key.Minus, Key.NumPadSubtract -> actions.setSpeed(speeds[maxOf(state.speed.ordinal - 1, 0)])
         Key.Spacebar, Key.K -> actions.togglePlay()
         Key.DirectionRight, Key.L -> actions.stepForward()
         Key.DirectionLeft, Key.J -> actions.stepBack()
@@ -177,12 +186,13 @@ private fun ExplanationCard(state: PlayerUiState) {
     Surface(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Text(
                 stringResource(Res.string.step_counter, state.position, state.trace.size),
                 style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             val text = when (val step = state.currentStep) {
                 null -> stringResource(Res.string.step_start)

@@ -53,20 +53,23 @@ object BubbleSort : Algorithm<List<Int>, ArrayState> {
         for (i in 0 until n - 1) {
             var swapped = false
             for (j in 0 until n - 1 - i) {
-                t.step(Compare(j, j + 1), line = 3, "step_compare", a[j], a[j + 1])
+                val pointers = mapOf("j" to j, "j+1" to j + 1)
+                t.step(Compare(j, j + 1, pointers), line = 3, "step_compare", a[j], a[j + 1])
                 if (a[j] > a[j + 1]) {
                     a[j] = a[j + 1].also { a[j + 1] = a[j] }
                     swapped = true
-                    t.step(Swap(j, j + 1), line = 4, "step_swap", a[j + 1], a[j])
+                    t.step(Swap(j, j + 1, pointers), line = 4, "step_swap", a[j + 1], a[j])
                 }
             }
-            t.step(MarkSorted(setOf(n - 1 - i)), line = 5, "step_in_place", a[n - 1 - i])
+            t.step(MarkSorted(setOf(n - 1 - i), NO_POINTERS), line = 5, "step_in_place", a[n - 1 - i])
             if (!swapped) {
-                t.step(MarkSorted((0 until n - 1 - i).toSet()), line = 6, "step_no_swaps")
+                t.step(MarkSorted((0 until n - 1 - i).toSet(), NO_POINTERS), line = 6, "step_no_swaps")
                 return t.build()
             }
         }
-        if (n > 0) t.step(MarkSorted(setOf(0)), line = 5, "step_in_place", a[0])
+        if (n > 0) t.step(MarkSorted(setOf(0), NO_POINTERS), line = 5, "step_in_place", a[0])
         return t.build()
     }
+
+    private val NO_POINTERS = emptyMap<String, Int>()
 }

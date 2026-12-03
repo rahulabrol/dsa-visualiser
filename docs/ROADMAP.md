@@ -9,7 +9,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 |---|---|
 | Stack | Kotlin 2.3, Compose Multiplatform 1.10, AGP 8.11, Ktor 3.3. Modern and fine. |
 | Targets | Android (minSdk 24), iOS (arm64 + sim), Web (Wasm + JS), Ktor server |
-| Features | Trace engine, step player and animated array visualiser, running bubble sort |
+| Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps, gliding code highlight), running bubble sort |
 | Tests | Trace engine + reusable sorting contract (empty, duplicates, random, replay, step cap) |
 | Git / CI / license | GitHub, Apache-2.0, CI on PRs, release workflow on `v*` tags |
 | Release | `isMinifyEnabled = false`, no signing config, versionCode 1 |
