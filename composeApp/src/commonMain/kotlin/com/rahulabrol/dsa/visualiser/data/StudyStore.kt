@@ -23,30 +23,61 @@ interface StudyStore {
 }
 
 /** Backed by SharedPreferences (Android), NSUserDefaults (iOS) or localStorage (web). */
-class SettingsStudyStore(private val settings: Settings = Settings()) : StudyStore {
+class SettingsStudyStore(
+    private val settings: Settings? = try {
+        Settings()
+    } catch (_: Throwable) {
+        null
+    }
+) : StudyStore {
+    private val delegate: StudyStore = if (settings != null) {
+        object : StudyStore {
+            override var planText: String?
+                get() = settings.getStringOrNull(PLAN)
+                set(value) = if (value == null) settings.remove(PLAN) else settings.putString(PLAN, value)
+
+            override var startEpochDay: Long?
+                get() = settings.getLongOrNull(START)
+                set(value) = if (value == null) settings.remove(START) else settings.putLong(START, value)
+
+            override var done: Set<String>
+                get() = settings.getStringOrNull(DONE)?.split("\n")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
+                set(value) = settings.putString(DONE, value.sorted().joinToString("\n"))
+
+            override var ratings: Map<String, Rating>
+                get() = settings.getStringOrNull(RATINGS)?.lines()?.mapNotNull { line ->
+                    val rating = Rating.entries.firstOrNull { it.name == line.substringAfter("=") }
+                    rating?.let { line.substringBefore("=") to it }
+                }?.toMap() ?: emptyMap()
+                set(value) = settings.putString(RATINGS, value.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" })
+
+            override var solutionLanguage: String?
+                get() = settings.getStringOrNull(LANGUAGE)
+                set(value) = if (value == null) settings.remove(LANGUAGE) else settings.putString(LANGUAGE, value)
+        }
+    } else {
+        MemoryStudyStore()
+    }
+
     override var planText: String?
-        get() = settings.getStringOrNull(PLAN)
-        set(value) = if (value == null) settings.remove(PLAN) else settings.putString(PLAN, value)
+        get() = delegate.planText
+        set(value) { delegate.planText = value }
 
     override var startEpochDay: Long?
-        get() = settings.getLongOrNull(START)
-        set(value) = if (value == null) settings.remove(START) else settings.putLong(START, value)
+        get() = delegate.startEpochDay
+        set(value) { delegate.startEpochDay = value }
 
     override var done: Set<String>
-        get() = settings.getStringOrNull(DONE)?.split("\n")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
-        set(value) = settings.putString(DONE, value.sorted().joinToString("\n"))
+        get() = delegate.done
+        set(value) { delegate.done = value }
 
-    /** One `id=RATING` per line; unknown ratings (from a newer version) are skipped. */
     override var ratings: Map<String, Rating>
-        get() = settings.getStringOrNull(RATINGS)?.lines()?.mapNotNull { line ->
-            val rating = Rating.entries.firstOrNull { it.name == line.substringAfter("=") }
-            rating?.let { line.substringBefore("=") to it }
-        }?.toMap() ?: emptyMap()
-        set(value) = settings.putString(RATINGS, value.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" })
+        get() = delegate.ratings
+        set(value) { delegate.ratings = value }
 
     override var solutionLanguage: String?
-        get() = settings.getStringOrNull(LANGUAGE)
-        set(value) = if (value == null) settings.remove(LANGUAGE) else settings.putString(LANGUAGE, value)
+        get() = delegate.solutionLanguage
+        set(value) { delegate.solutionLanguage = value }
 
     private companion object {
         const val PLAN = "study.plan"
