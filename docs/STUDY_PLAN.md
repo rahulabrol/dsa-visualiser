@@ -157,15 +157,16 @@ Running arbitrary code on a cheap phone, offline, isn't realistic for v1. So:
 
 ## 7. Technical decisions
 
-- **Navigation:** `org.jetbrains.androidx.navigation:navigation-compose` (supports Android, iOS
-  and web).
-- **Progress storage:** `multiplatform-settings` with kotlinx-serialization JSON. It works on all
-  targets, including web via `localStorage`, and is small. Store the plan options, completed
-  lesson ids, problem ratings and timestamps. Export/import as a JSON file so students can move
-  phones without an account.
-- **Dates:** `kotlinx-datetime` for scheduling (supports all targets).
-- **All three are new dependencies.** Check each supports android, ios, js and wasmJs and the
-  effect on APK size, and add them via `libs.versions.toml`.
+- **Navigation:** a small back stack in a ViewModel (`composeApp/.../navigation/Navigator.kt`)
+  with Compose's `BackHandler`. Four screens don't need a navigation library; revisit if deep
+  links or many more screens arrive.
+- **Progress storage:** `multiplatform-settings` (no-arg): SharedPreferences, NSUserDefaults, or
+  `localStorage` on web. The plan is saved as plain versioned text by `PlanCodec` in `shared`,
+  so no serialization library is needed. Finished lesson ids are kept separately and survive a
+  new plan. Export/import comes later.
+- **Dates:** `kotlinx-datetime` in the app only. The generator works in day offsets.
+- All dependencies support android, ios, js and wasmJs and come from `libs.versions.toml`.
+  Debug APK is 12.9 MB.
 - **New packages:** `shared/.../study/` (curriculum model, plan generator, spaced repetition),
   `shared/.../content/` (parser), `composeApp/.../roadmap`, `…/plan`, `…/today`, `…/topic`,
   `…/problem`.

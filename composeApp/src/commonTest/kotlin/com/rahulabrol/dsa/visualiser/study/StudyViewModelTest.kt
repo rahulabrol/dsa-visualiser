@@ -1,0 +1,132 @@
+package com.rahulabrol.dsa.visualiser.study
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class StudyViewModelTest {
+    private val friday = LocalDate(2026, 12, 4)
+    private var today = friday
+
+    @BeforeTest
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun viewModel(store: StudyStore) = StudyViewModel(store, clock = { today }, background = Dispatchers.Main)
+
+    private fun savedPlan(duration: Duration = Duration.SIX_MONTHS, start: LocalDate = friday): MemoryStudyStore {
+        val plan = PlanGenerator.generate(DsaCurriculum.curriculum, PlanOptions.of(duration, startWeekday = start.weekday()))
+        return MemoryStudyStore(PlanCodec.encode(plan), start.toEpochDays().toLong())
+    }
+
+    @Test
+    fun startDateChoices() {
+        assertEquals(friday, StartChoice.TODAY.dateFrom(friday))
+        assertEquals(LocalDate(2026, 12, 5), StartChoice.TOMORROW.dateFrom(friday))
+        assertEquals(LocalDate(2026, 12, 7), StartChoice.NEXT_MONDAY.dateFrom(friday))
+        val monday = LocalDate(2026, 12, 7)
+        assertEquals(LocalDate(2026, 12, 14), StartChoice.NEXT_MONDAY.dateFrom(monday), "next Monday is never today")
+        assertEquals(Weekday.FRIDAY, friday.weekday())
+    }
+
+    @Test
+    fun setupSavesAPlanThatSurvivesRestart() {
+        val store = MemoryStudyStore()
+        val vm = viewModel(store)
+        assertNull(vm.state.value.plan)
+        vm.openSetup()
+        vm.selectDuration(Duration.THREE_MONTHS)
+        vm.selectStart(StartChoice.TOMORROW)
+        assertEquals(Duration.entries.toSet(), vm.setup.value.previews.keys, "every duration has a preview")
+        assertTrue(vm.confirmSetup())
+        assertEquals(friday.plus(1, DateTimeUnit.DAY), vm.state.value.start)
+        assertEquals(-1, vm.state.value.offset, "starts tomorrow")
+
+        val reopened = viewModel(store).state.value
+        assertEquals(vm.state.value.plan, reopened.plan)
+        assertEquals(91, reopened.plan?.options?.totalDays)
+    }
+
+    @Test
+    fun oneMonthForcesEveryDay() {
+        val vm = viewModel(MemoryStudyStore())
+        vm.openSetup()
+        vm.selectStudyDays(StudyDays.WEEKDAYS)
+        vm.selectDuration(Duration.ONE_MONTH)
+        assertEquals(StudyDays.EVERY_DAY, vm.setup.value.studyDays)
+        vm.selectStudyDays(StudyDays.WEEKDAYS)
+        assertEquals(StudyDays.EVERY_DAY, vm.setup.value.studyDays, "weekdays is refused for 1 month")
+        assertTrue(vm.setup.value.previews.getValue(Duration.ONE_MONTH).fits)
+    }
+
+    @Test
+    fun progressIsSavedAndKeptAcrossNewPlans() {
+        val store = savedPlan()
+        val vm = viewModel(store)
+        val first = vm.state.value.todayPlan!!.tasks.first().id
+        vm.toggleDone(first)
+        assertEquals(setOf(first), store.done)
+        assertEquals(1, vm.state.value.doneTasks)
+
+        vm.openSetup()
+        assertTrue(vm.confirmSetup())
+        assertEquals(setOf(first), vm.state.value.done, "a new plan keeps finished work")
+        assertFalse(vm.state.value.plan!!.tasks.any { it.id == first }, "and doesn't schedule it again")
+
+        vm.toggleDone(first)
+        assertEquals(emptySet(), store.done, "toggling again undoes it")
+    }
+
+    @Test
+    fun missedDaysAreReportedAndReplanned() {
+        // Core topics only over six months at up to 2 h a day: lots of slack.
+        val roomy = PlanGenerator.generate(DsaCurriculum.curriculum, PlanOptions(182, 120, Tier.CORE, startWeekday = friday.weekday()))
+        val store = MemoryStudyStore(PlanCodec.encode(roomy), friday.toEpochDays().toLong())
+        today = friday.plus(10, DateTimeUnit.DAY)
+        val vm = viewModel(store)
+        assertEquals(10, vm.state.value.offset)
+        assertTrue(vm.state.value.behind > 0)
+
+        vm.replan()
+        // The slack absorbs ten missed days without asking.
+        assertNull(vm.state.value.replanOffer)
+        assertEquals(0, vm.state.value.behind)
+        assertNotNull(vm.state.value.todayPlan)
+    }
+
+    @Test
+    fun replanThatCannotFitOffersAChoice() {
+        val store = savedPlan(Duration.ONE_MONTH)
+        today = friday.plus(20, DateTimeUnit.DAY)
+        val vm = viewModel(store)
+        vm.replan()
+        val offer = assertNotNull(vm.state.value.replanOffer)
+        assertFalse(offer.extend.fits)
+        vm.acceptReplan(trim = true)
+        assertNull(vm.state.value.replanOffer)
+        assertEquals(offer.trim, vm.state.value.plan)
+        assertEquals(offer.trim, PlanCodec.decode(store.planText!!, DsaCurriculum.curriculum))
+    }
+
+    @Test
+    fun damagedStorageStartsFresh() {
+        val vm = viewModel(MemoryStudyStore(planText = "nonsense", startEpochDay = 0))
+        assertNull(vm.state.value.plan)
+    }
+}

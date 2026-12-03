@@ -44,7 +44,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [x] Study engine in `shared`: curriculum model, plan generator (1 / 3 / 6 / 12 months),
       trimming, even pacing, rescheduling, with tests
 - [ ] Spaced repetition and the content parser
-- [ ] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
+- [x] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
 - [ ] Local progress storage with export/import (no account)
 - [ ] Topic page (Learn / Watch / Practise / Solve), lesson reader with inline visualisers
 - [ ] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating

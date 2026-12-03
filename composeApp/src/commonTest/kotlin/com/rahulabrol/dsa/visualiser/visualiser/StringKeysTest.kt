@@ -2,6 +2,7 @@ package com.rahulabrol.dsa.visualiser.visualiser
 
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
+import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -25,6 +26,13 @@ class StringKeysTest {
         val inputs = listOf(algorithm.sampleInput(), emptyList(), listOf(1), (10 downTo 0).toList()) +
             List(20) { List(random.nextInt(ArrayLimits.MAX_SIZE)) { random.nextInt(100) } }
         val keys = inputs.flatMap { input -> algorithm.trace(input).steps.map { it.explanation.key } }.toSet()
+        keys.forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
+    }
+
+    @Test
+    fun curriculumTitlesExist() {
+        val units = DsaCurriculum.curriculum.units
+        val keys = units.map { it.titleKey } + units.flatMap { unit -> unit.topics.map { it.titleKey } }
         keys.forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
     }
 }

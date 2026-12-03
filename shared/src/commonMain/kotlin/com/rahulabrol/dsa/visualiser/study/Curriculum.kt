@@ -27,6 +27,8 @@ data class Lesson(
 
 /**
  * @property prerequisites ids of topics that must come earlier in the curriculum.
+ * @property visualiser id of the [com.rahulabrol.dsa.visualiser.core.AlgorithmInfo] that shows
+ *   this topic, if one exists yet.
  */
 data class Topic(
     val id: String,
@@ -34,6 +36,7 @@ data class Topic(
     val tier: Tier,
     val lessons: List<Lesson>,
     val prerequisites: List<String> = emptyList(),
+    val visualiser: String? = null,
 )
 
 /** A unit of the roadmap (Arrays, Graphs, ...). Named to avoid clashing with [kotlin.Unit]. */

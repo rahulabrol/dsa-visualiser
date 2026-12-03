@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
 import com.rahulabrol.dsa.visualiser.core.AlgorithmInfo
+import com.rahulabrol.dsa.visualiser.ui.BackButton
 import com.rahulabrol.dsa.visualiser.player.PlayerActions
 import com.rahulabrol.dsa.visualiser.player.PlayerControls
 import com.rahulabrol.dsa.visualiser.player.RandomiseButton
@@ -69,7 +70,7 @@ import visualiser.composeapp.generated.resources.step_start
 private val WideLayoutMinWidth = 720.dp
 
 @Composable
-fun VisualiserScreen(viewModel: PlayerViewModel) {
+fun VisualiserScreen(viewModel: PlayerViewModel, onBack: (() -> Unit)? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = remember(viewModel) {
         PlayerActions(
@@ -83,12 +84,12 @@ fun VisualiserScreen(viewModel: PlayerViewModel) {
             randomise = viewModel::randomise,
         )
     }
-    VisualiserContent(viewModel.algorithm.info, state, actions)
+    VisualiserContent(viewModel.algorithm.info, state, actions, onBack)
 }
 
 /** Stateless screen: draws one [PlayerUiState] and reports user actions. */
 @Composable
-fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: PlayerActions) {
+fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: PlayerActions, onBack: (() -> Unit)? = null) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -104,7 +105,7 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
         if (maxWidth >= WideLayoutMinWidth) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1.4f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Header(info, actions.randomise)
+                    Header(info, actions.randomise, onBack)
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
                     }
@@ -128,7 +129,7 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Header(info, actions.randomise)
+                    Header(info, actions.randomise, onBack)
                     Bars(state, Modifier.fillMaxWidth().height(236.dp))
                     ExplanationCard(state)
                     PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
@@ -159,8 +160,9 @@ private fun handleKey(key: Key, state: PlayerUiState, actions: PlayerActions): B
 }
 
 @Composable
-private fun Header(info: AlgorithmInfo, onRandomise: () -> Unit) {
+private fun Header(info: AlgorithmInfo, onRandomise: () -> Unit, onBack: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (onBack != null) BackButton(onBack)
         Text(
             textOf(info.nameKey),
             style = MaterialTheme.typography.titleLarge,
