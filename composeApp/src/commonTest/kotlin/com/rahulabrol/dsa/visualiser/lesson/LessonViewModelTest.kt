@@ -40,6 +40,7 @@ class LessonViewModelTest {
         val broken = object : LessonContent {
             override suspend fun available() = setOf("x")
             override suspend fun lesson(id: String, language: String) = error("boom")
+            override suspend fun problem(id: String, language: String) = error("boom")
         }
         assertEquals(LessonUiState.Failed, LessonViewModel("x", broken, "en").state.value)
     }

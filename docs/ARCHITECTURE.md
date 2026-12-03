@@ -66,13 +66,16 @@ lesson `::visual` blocks refer to these ids, and tests check that they exist.
 `LessonParser.parse(text)` turns a lesson file into a `LessonDoc` (title plus cards of
 `Block`s). It **never throws**: it returns the document plus a list of `ParseIssue`s with line
 numbers. The app shows whatever parsed; the tests require zero issues. See §6 for the format.
+`ProblemParser.parse(text)` does the same for a problem file, giving a `ProblemDoc` (statement,
+examples, hints, approach, one solution per language, complexity). `Rating` is the learner's
+self-assessment after a problem.
 
 ## 3. Data (`composeApp/.../data`)
 
 | Interface | Production | Tests and previews | Stores |
 |---|---|---|---|
-| `StudyStore` | `SettingsStudyStore` (SharedPreferences / NSUserDefaults / localStorage via multiplatform-settings) | `MemoryStudyStore` | plan text, start date, done ids |
-| `LessonContent` | `BundledLessonContent` (`composeResources/files/content`) | `InMemoryLessonContent` | read-only lessons |
+| `StudyStore` | `SettingsStudyStore` (SharedPreferences / NSUserDefaults / localStorage via multiplatform-settings) | `MemoryStudyStore` | plan text, start date, done ids, problem ratings, solution language |
+| `LessonContent` | `BundledLessonContent` (`composeResources/files/content`) | `InMemoryLessonContent` | read-only lessons and problems |
 
 - Everything is on the device. There are no network calls and no accounts.
 - Done ids are kept separately from the plan, so making a new plan never loses progress.
@@ -189,6 +192,32 @@ One short, useful aside.
 - Choose `::visual` inputs that show the point. For example, put the largest value first if
   the card says "watch it travel right".
 
+**Problems** (lesson ids ending `.p1`, `.p2`, …) use the same inline syntax inside sections.
+Each section starts with a directive line and runs to the next one:
+
+````markdown
+# Pair with a given sum
+::problem{difficulty=easy}          ← easy, medium or hard
+::statement
+What to solve, in a paragraph or two.
+::example                           ← one or more; blank lines between Input/Output lines
+**Input:** `a = [1, 3]`
+::constraints                       ← optional
+- 2 ≤ n ≤ 10^5                      ← write 10^5: superscripts like 10⁵ don't render on web
+::hint                              ← one or more, from a nudge to almost the answer
+Smallest useful nudge.
+::approach
+The full idea, with a :::warning for the classic bug.
+::solution{lang=cpp}                ← one code block each, for cpp, java, python, in that order
+```
+code
+```
+::complexity{time=O(n) space=O(1)}
+````
+
+Every solution must be correct: `ProblemSolutionsTest` holds a Kotlin version of each problem,
+checked against its examples and a brute force.
+
 **Translations** go in `<language>/` with the same file names. They must keep the same number
 of cards and the same `::visual` blocks. Anything missing falls back to English.
 
@@ -197,9 +226,13 @@ of cards and the same `::visual` blocks. Anything missing falls back to English.
 - an unknown lesson id;
 - an unknown visualiser or invalid input;
 - an index that doesn't match the English files;
-- a translation that drifts from the English cards or visuals.
+- a translation that drifts from the English cards or visuals;
+- a problem without exactly the C++, Java and Python solutions, or a translation that changes
+  its hints, examples or solutions.
 
-Gradle reruns it whenever the content folder changes.
+`StringsFileTest` also rejects `\'` in `strings.xml` (Compose resources show the backslash) and
+superscript characters that the web font can't draw. Gradle reruns both whenever
+`composeResources` changes.
 
 ## 7. Testing
 
@@ -207,9 +240,9 @@ Gradle reruns it whenever the content folder changes.
 |---|---|---|
 | Algorithms, trace replay, step caps | `shared/commonTest` | `./gradlew :shared:jvmTest` (fast) or `:shared:allTests` |
 | Plan generator, codec, curriculum, topic progress | `shared/commonTest` | same |
-| Lesson parser | `shared/commonTest` | same |
-| Shipped lesson files | `shared/jvmTest/ContentFilesTest` | `:shared:jvmTest` |
-| ViewModels (player, study, lesson), string keys, motion curves | `composeApp/commonTest` | `./gradlew :composeApp:testDebugUnitTest` |
+| Lesson and problem parsers | `shared/commonTest` | same |
+| Shipped lesson and problem files, problem solutions, strings.xml | `shared/jvmTest` | `:shared:jvmTest` |
+| ViewModels (player, study, lesson, problem), stored settings, string keys, motion curves | `composeApp/commonTest` | `./gradlew :composeApp:testDebugUnitTest` |
 | Optional server | `server/src/test` | `./gradlew :server:test` |
 
 - ViewModel tests use `Dispatchers.setMain(UnconfinedTestDispatcher())` and pass fakes:
@@ -231,7 +264,8 @@ Gradle reruns it whenever the content folder changes.
 4. Set `visualiser = "<id>"` on its topic in `DsaCurriculum`.
 5. Add tests using `SortingContract` (or an equivalent).
 
-**Add or translate a lesson:** follow §6, then run `:shared:jvmTest`.
+**Add or translate a lesson or problem:** follow §6, add its id to `index.txt`, then run
+`:shared:jvmTest`. For a problem, also add its Kotlin version to `ProblemSolutionsTest`.
 
 **Add a screen**
 1. Create a new package with `State` + `Actions` + a stateless `Screen` with a `@Preview`, and
@@ -259,4 +293,6 @@ format if old saves could misread it.
 | Plan saved as versioned text (`PlanCodec`) | No serialization library; easy to debug | export/import needs a richer format |
 | Lessons as a Markdown subset with our own parser | No library on any target; translators edit text files | the format needs tables or images |
 | Day offsets in the generator; dates only in the UI | Pure and deterministic; easy to test | never |
+| Problem help revealed in stages (hints, approach, code) and self-rated | Learners take only the help they need; honest ratings drive revision | revision days are built |
+| Solutions in C++, Java and Python | The languages most used in placements; fewer languages, fewer bugs | learners ask for another |
 | `index.txt` lists the readable lessons | Knowing which lessons exist needs no file reads; a test keeps it in sync | content is generated by a build step |

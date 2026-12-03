@@ -53,6 +53,13 @@ data class Curriculum(val units: List<StudyUnit>) {
 
     fun unitOf(topicId: String): StudyUnit? = units.firstOrNull { unit -> unit.topics.any { it.id == topicId } }
 
+    /** The lesson with [lessonId] and where it sits, or `null` if no such lesson exists. */
+    fun lessonTask(lessonId: String): LessonTask? = units.firstNotNullOfOrNull { unit ->
+        unit.topics.firstNotNullOfOrNull { topic ->
+            topic.lessons.firstOrNull { it.id == lessonId }?.let { LessonTask(it, topic.id, unit.id) }
+        }
+    }
+
     /** Problems with the content that would make a plan wrong; empty when valid. */
     fun problems(): List<String> = buildList {
         val ids = mutableSetOf<String>()

@@ -45,6 +45,7 @@ import com.rahulabrol.dsa.visualiser.content.LessonDoc
 import com.rahulabrol.dsa.visualiser.content.LessonParser
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.TopBar
+import com.rahulabrol.dsa.visualiser.ui.blocks.LessonBlock
 import com.rahulabrol.dsa.visualiser.ui.contentWidth
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource

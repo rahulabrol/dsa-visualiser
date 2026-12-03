@@ -24,6 +24,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rahulabrol.dsa.visualiser.algorithms.AlgorithmCatalog
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
 import com.rahulabrol.dsa.visualiser.lesson.LessonActions
+import com.rahulabrol.dsa.visualiser.problem.ProblemActions
+import com.rahulabrol.dsa.visualiser.problem.ProblemScreen
+import com.rahulabrol.dsa.visualiser.problem.ProblemViewModel
+import com.rahulabrol.dsa.visualiser.ui.taskTitle
 import com.rahulabrol.dsa.visualiser.lesson.LessonReaderScreen
 import com.rahulabrol.dsa.visualiser.lesson.LessonViewModel
 import com.rahulabrol.dsa.visualiser.navigation.Navigator
@@ -85,7 +89,10 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                     toggleDone = study::toggleDone,
                     watch = watch,
                     openTask = { task ->
-                        if (task is LessonTask) navigator.push(Screen.Topic(task.topicId, TopicStep.of(task.lesson.kind)))
+                        if (task is LessonTask) {
+                            val problem = task.lesson.kind == LessonKind.PROBLEM && task.id in study.state.value.readable
+                            navigator.push(if (problem) Screen.Problem(task.id) else Screen.Topic(task.topicId, TopicStep.of(task.lesson.kind)))
+                        }
                     },
                     replan = study::replan,
                     acceptReplan = study::acceptReplan,
@@ -108,6 +115,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                 TopicActions(
                     toggleDone = study::toggleDone,
                     read = { id -> navigator.push(Screen.Lesson(id)) },
+                    openProblem = { id -> navigator.push(Screen.Problem(id)) },
                     watch = watch,
                     openTopic = openTopic,
                     back = { navigator.pop() },
@@ -151,6 +159,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                                 unitTitleKey = unit.titleKey,
                                 visualiser = TopicVisualisers[topic.id],
                                 readable = state.readable,
+                                ratings = state.ratings,
                                 initialStep = screen.step,
                                 actions = topicActions,
                             )
@@ -170,6 +179,29 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                                     study.markDone(screen.lessonId)
                                     navigator.pop()
                                 },
+                                back = { navigator.pop() },
+                            ),
+                        )
+                    }
+                    is Screen.Problem -> {
+                        val language = Locale.current.language
+                        val problem = viewModel(key = "problem:${screen.problemId}:$language") {
+                            ProblemViewModel(screen.problemId, container.lessonContent, language)
+                        }
+                        val problemState by problem.state.collectAsStateWithLifecycle()
+                        val task = DsaCurriculum.curriculum.lessonTask(screen.problemId)
+                        ProblemScreen(
+                            state = problemState,
+                            label = task?.let { taskTitle(it) }.orEmpty(),
+                            minutes = task?.minutes ?: 0,
+                            language = state.solutionLanguage,
+                            rating = state.ratings[screen.problemId],
+                            actions = ProblemActions(
+                                showNextHint = problem::showNextHint,
+                                showApproach = problem::showApproach,
+                                showSolution = problem::showSolution,
+                                selectLanguage = study::setSolutionLanguage,
+                                rate = { rating -> study.rate(screen.problemId, rating) },
                                 back = { navigator.pop() },
                             ),
                         )

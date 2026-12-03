@@ -1,6 +1,7 @@
 package com.rahulabrol.dsa.visualiser.study
 
 import androidx.lifecycle.ViewModel
+import com.rahulabrol.dsa.visualiser.content.ProblemDoc
 import com.rahulabrol.dsa.visualiser.data.LessonContent
 import com.rahulabrol.dsa.visualiser.data.StudyStore
 import androidx.lifecycle.viewModelScope
@@ -61,6 +62,9 @@ data class StudyState(
     val replanOffer: ReplanOffer? = null,
     /** Lessons with written content; the rest show "coming soon". */
     val readable: Set<String> = emptySet(),
+    val ratings: Map<String, Rating> = emptyMap(),
+    /** The solution tab to open on; the first language until the learner picks one. */
+    val solutionLanguage: String = ProblemDoc.LANGUAGES.first(),
 ) {
     /** Days since the plan started; negative before it starts. */
     val offset: Int get() = start?.let { (today.toEpochDays() - it.toEpochDays()).toInt() } ?: 0
@@ -122,11 +126,32 @@ class StudyViewModel(
     private fun load(): StudyState {
         val plan = store.planText?.let { PlanCodec.decode(it, curriculum) }
         val start = store.startEpochDay?.let { LocalDate.fromEpochDays(it) }
-        return StudyState(plan = plan?.takeIf { start != null }, start = start, today = clock(), done = store.done)
+        return StudyState(
+            plan = plan?.takeIf { start != null },
+            start = start,
+            today = clock(),
+            done = store.done,
+            ratings = store.ratings,
+            solutionLanguage = store.solutionLanguage?.takeIf { it in ProblemDoc.LANGUAGES } ?: ProblemDoc.LANGUAGES.first(),
+        )
     }
 
     /** Call when the app returns to the foreground: the date may have changed. */
     fun refreshToday() = _state.update { it.copy(today = clock()) }
+
+    /** Records how an attempt went. Any rating counts as done; it can be changed later. */
+    fun rate(problemId: String, rating: Rating) {
+        val ratings = _state.value.ratings + (problemId to rating)
+        store.ratings = ratings
+        _state.update { it.copy(ratings = ratings) }
+        markDone(problemId)
+    }
+
+    fun setSolutionLanguage(language: String) {
+        if (language !in ProblemDoc.LANGUAGES) return
+        store.solutionLanguage = language
+        _state.update { it.copy(solutionLanguage = language) }
+    }
 
     fun markDone(taskId: String) {
         if (taskId !in _state.value.done) toggleDone(taskId)

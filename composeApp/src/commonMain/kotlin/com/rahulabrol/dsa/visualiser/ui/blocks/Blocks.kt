@@ -1,4 +1,4 @@
-package com.rahulabrol.dsa.visualiser.lesson
+package com.rahulabrol.dsa.visualiser.ui.blocks
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -44,7 +44,10 @@ import visualiser.composeapp.generated.resources.callout_note
 import visualiser.composeapp.generated.resources.callout_tip
 import visualiser.composeapp.generated.resources.callout_warning
 
-/** Draws one parsed block. Pure rendering: no state beyond what inline visualisers keep. */
+/**
+ * Draws one parsed content block (from a lesson card or a problem section). Pure rendering: no
+ * state beyond what inline visualisers keep.
+ */
 @Composable
 fun LessonBlock(block: Block) {
     when (block) {
@@ -76,8 +79,8 @@ private fun ListItems(items: List<List<Run>>, marker: (Int) -> String) {
 }
 
 @Composable
-private fun CodeBlock(code: String) {
-    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+fun CodeBlock(code: String, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         // Long lines scroll sideways instead of wrapping, so indentation stays readable.
         SelectionContainer {
             Text(

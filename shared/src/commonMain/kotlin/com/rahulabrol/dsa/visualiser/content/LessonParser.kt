@@ -18,11 +18,33 @@ package com.rahulabrol.dsa.visualiser.content
  */
 object LessonParser {
 
-    fun parse(text: String): ParseResult = Reader(text.replace("\r\n", "\n").split("\n")).read()
+    fun parse(text: String): ParseResult = Reader(lines(text)).read()
 
-    private class Reader(private val lines: List<String>) {
+    internal fun lines(text: String): List<String> = text.replace("\r\n", "\n").split("\n")
+
+    /**
+     * Reads [lines] as plain blocks (no title, no cards), for sections of other documents such
+     * as problems. Issue line numbers count from [firstLine] (0-based) in the whole file.
+     */
+    internal fun parseBlocks(lines: List<String>, firstLine: Int, issues: MutableList<ParseIssue>): List<Block> =
+        Reader(lines, firstLine).readBlocks().also { issues += it.second }.first
+
+    private class Reader(private val lines: List<String>, private val firstLine: Int = 0) {
         private val issues = mutableListOf<ParseIssue>()
         private var i = 0
+
+        fun readBlocks(): Pair<List<Block>, List<ParseIssue>> {
+            val blocks = mutableListOf<Block>()
+            while (i < lines.size) {
+                if (lines[i].trim() == "---") {
+                    issue(i, "card breaks are not allowed here")
+                    i++
+                } else {
+                    readBlock(insideCallout = false)?.let { blocks += it }
+                }
+            }
+            return blocks to issues
+        }
 
         fun read(): ParseResult {
             var title = ""
@@ -182,7 +204,7 @@ object LessonParser {
         }
 
         private fun issue(index: Int, message: String) {
-            issues += ParseIssue(index.coerceAtMost(lines.lastIndex).coerceAtLeast(0) + 1, message)
+            issues += ParseIssue(firstLine + index.coerceAtMost(lines.lastIndex).coerceAtLeast(0) + 1, message)
         }
 
         /** Inline styles. An unclosed marker is kept as literal text. */

@@ -51,7 +51,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [ ] Export/import progress file
 - [x] Lesson reader with inline visualisers; first lessons: How to use this course, Big-O, Bubble sort
 - [x] Architecture documented in `docs/ARCHITECTURE.md`
-- [ ] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
+- [x] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
 - [ ] Content: Unit 0 Foundations and Unit 1 Arrays, fully authored
 - **Ship v0.2:** first full study experience
 

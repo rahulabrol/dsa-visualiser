@@ -279,7 +279,8 @@ private fun TaskRow(task: Task, done: Boolean, visualiser: String?, hasContent: 
         Checkbox(
             checked = done,
             onCheckedChange = if (opensTopic) ({ actions.toggleDone(task.id) }) else null,
-            modifier = Modifier.semantics { if (opensTopic) contentDescription = markLabel },
+            // An interactive checkbox brings its own 48dp touch area; pad the plain one to match.
+            modifier = if (opensTopic) Modifier.semantics { contentDescription = markLabel } else Modifier.padding(horizontal = 12.dp),
         )
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(

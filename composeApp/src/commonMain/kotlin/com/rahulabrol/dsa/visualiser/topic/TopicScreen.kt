@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -52,12 +53,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import com.rahulabrol.dsa.visualiser.study.LessonItem
+import com.rahulabrol.dsa.visualiser.study.Rating
 import com.rahulabrol.dsa.visualiser.study.TopicProgress
 import com.rahulabrol.dsa.visualiser.study.TopicStep
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.TierPill
 import com.rahulabrol.dsa.visualiser.ui.TopBar
 import com.rahulabrol.dsa.visualiser.ui.contentWidth
+import com.rahulabrol.dsa.visualiser.ui.ratingLabel
 import com.rahulabrol.dsa.visualiser.visualiser.textOf
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
@@ -70,6 +73,9 @@ import visualiser.composeapp.generated.resources.lesson_read_again
 import visualiser.composeapp.generated.resources.problem_extra_about
 import visualiser.composeapp.generated.resources.problem_extra_minutes
 import visualiser.composeapp.generated.resources.problem_n
+import visualiser.composeapp.generated.resources.problem_open
+import visualiser.composeapp.generated.resources.problem_rated_minutes
+import visualiser.composeapp.generated.resources.task_coming_soon
 import visualiser.composeapp.generated.resources.solve_progress
 import visualiser.composeapp.generated.resources.step_complete
 import visualiser.composeapp.generated.resources.step_learn
@@ -90,6 +96,7 @@ import visualiser.composeapp.generated.resources.topic_unit
 class TopicActions(
     val toggleDone: (lessonId: String) -> Unit,
     val read: (lessonId: String) -> Unit,
+    val openProblem: (problemId: String) -> Unit,
     val watch: (algorithmId: String) -> Unit,
     val openTopic: (topicId: String) -> Unit,
     val back: () -> Unit,
@@ -100,7 +107,8 @@ class TopicActions(
  * lists its lessons with done ticks, and opens content where it exists.
  *
  * @param visualiser the algorithm this topic's Watch step opens, if it exists yet.
- * @param readable lesson ids that have written content to open in the reader.
+ * @param readable lesson ids that have written content to open in the reader or problem screen.
+ * @param ratings self-ratings of this topic's problems, shown in the Solve list.
  * @param initialStep the tab to open on; defaults to the first one with work left.
  */
 @Composable
@@ -110,6 +118,7 @@ fun TopicScreen(
     unitTitleKey: String,
     visualiser: String?,
     readable: Set<String>,
+    ratings: Map<String, Rating>,
     initialStep: TopicStep?,
     actions: TopicActions,
 ) {
@@ -134,7 +143,7 @@ fun TopicScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     if (step == TopicStep.SOLVE) {
-                        SolveList(progress.items(step), actions)
+                        SolveList(progress.items(step), readable, ratings, actions)
                     } else {
                         progress.items(step).forEach { item ->
                             LessonCard(
@@ -270,14 +279,16 @@ private fun DoneButton(done: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SolveList(items: List<LessonItem>, actions: TopicActions) {
+private fun SolveList(items: List<LessonItem>, readable: Set<String>, ratings: Map<String, Rating>, actions: TopicActions) {
     val planned = items.filter { it.inPlan != false }
     Text(
         stringResource(Res.string.solve_progress, planned.count { it.done }, planned.size),
         style = MaterialTheme.typography.labelLarge,
     )
     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(vertical = 6.dp)) { items.forEach { ProblemRow(it, actions) } }
+        Column(Modifier.padding(vertical = 6.dp)) {
+            items.forEach { ProblemRow(it, it.lesson.id in readable, ratings[it.lesson.id], actions) }
+        }
     }
     if (items.any { it.inPlan == false }) {
         Text(
@@ -288,36 +299,51 @@ private fun SolveList(items: List<LessonItem>, actions: TopicActions) {
     }
 }
 
+/**
+ * A problem: the checkbox ticks it; the row opens the problem when it has content. Subtitle:
+ * the learner's rating if any, else whether it is extra practice or still being written.
+ */
 @Composable
-private fun ProblemRow(item: LessonItem, actions: TopicActions) {
+private fun ProblemRow(item: LessonItem, readable: Boolean, rating: Rating?, actions: TopicActions) {
     val number = item.lesson.id.substringAfterLast(".p").toIntOrNull() ?: 1
     val title = stringResource(Res.string.problem_n, number)
     val markLabel = stringResource(Res.string.task_mark_done, title)
+    val minutes = item.lesson.minutes
+    val subtitle = when {
+        rating != null -> stringResource(Res.string.problem_rated_minutes, ratingLabel(rating), minutes)
+        item.inPlan == false -> stringResource(Res.string.problem_extra_minutes, minutes)
+        !readable -> stringResource(Res.string.task_coming_soon, minutes)
+        else -> stringResource(Res.string.task_minutes, minutes)
+    }
+    val rowAction = if (readable) {
+        Modifier.clickable(role = Role.Button, onClickLabel = stringResource(Res.string.problem_open, title)) {
+            actions.openProblem(item.lesson.id)
+        }
+    } else {
+        Modifier.toggleable(value = item.done, role = Role.Checkbox, onValueChange = { actions.toggleDone(item.lesson.id) })
+            .semantics { contentDescription = markLabel }
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = item.done, role = Role.Checkbox, onValueChange = { actions.toggleDone(item.lesson.id) })
-            .semantics { contentDescription = markLabel }
+            .then(rowAction)
             .padding(start = 4.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = item.done, onCheckedChange = null, modifier = Modifier.padding(horizontal = 12.dp))
+        Checkbox(
+            checked = item.done,
+            onCheckedChange = if (readable) ({ actions.toggleDone(item.lesson.id) }) else null,
+            // An interactive checkbox brings its own 48dp touch area; pad the plain one to match.
+            modifier = if (readable) Modifier.semantics { contentDescription = markLabel } else Modifier.padding(horizontal = 12.dp),
+        )
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(
                 title,
                 style = MaterialTheme.typography.bodyLarge,
                 textDecoration = if (item.done) TextDecoration.LineThrough else null,
             )
-            Text(
-                if (item.inPlan == false) {
-                    stringResource(Res.string.problem_extra_minutes, item.lesson.minutes)
-                } else {
-                    stringResource(Res.string.task_minutes, item.lesson.minutes)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TierPill(item.lesson.tier)
     }
@@ -361,9 +387,10 @@ private fun TopicPreview() = AppTheme {
             unitNumber = 4,
             unitTitleKey = "unit_sorting",
             visualiser = "bubble_sort",
-            readable = setOf("bubble.theory"),
+            readable = setOf("bubble.theory", "bubble.p1"),
+            ratings = mapOf("bubble.p1" to Rating.SOLVED_WITH_HINTS),
             initialStep = TopicStep.SOLVE,
-            actions = TopicActions({}, {}, {}, {}, {}),
+            actions = TopicActions({}, {}, {}, {}, {}, {}),
         )
     }
 }

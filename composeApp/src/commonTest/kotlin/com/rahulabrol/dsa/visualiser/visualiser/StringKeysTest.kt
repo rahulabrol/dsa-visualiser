@@ -35,4 +35,5 @@ class StringKeysTest {
         val keys = units.map { it.titleKey } + units.flatMap { unit -> unit.topics.map { it.titleKey } }
         keys.forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
     }
+
 }

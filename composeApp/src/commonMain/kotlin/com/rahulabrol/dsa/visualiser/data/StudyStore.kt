@@ -1,6 +1,7 @@
 package com.rahulabrol.dsa.visualiser.data
 
 import com.rahulabrol.dsa.visualiser.study.PlanCodec
+import com.rahulabrol.dsa.visualiser.study.Rating
 import com.russhwolf.settings.Settings
 
 /** On-device storage for the learner's plan and progress. Nothing leaves the device. */
@@ -13,6 +14,12 @@ interface StudyStore {
 
     /** Ids of finished lessons and unit tests. Kept when a plan is replaced. */
     var done: Set<String>
+
+    /** Self-ratings of problems, by problem id. Kept when a plan is replaced. */
+    var ratings: Map<String, Rating>
+
+    /** Preferred solution language (an id from [com.rahulabrol.dsa.visualiser.content.ProblemDoc.LANGUAGES]). */
+    var solutionLanguage: String?
 }
 
 /** Backed by SharedPreferences (Android), NSUserDefaults (iOS) or localStorage (web). */
@@ -29,10 +36,24 @@ class SettingsStudyStore(private val settings: Settings = Settings()) : StudySto
         get() = settings.getStringOrNull(DONE)?.split("\n")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
         set(value) = settings.putString(DONE, value.sorted().joinToString("\n"))
 
+    /** One `id=RATING` per line; unknown ratings (from a newer version) are skipped. */
+    override var ratings: Map<String, Rating>
+        get() = settings.getStringOrNull(RATINGS)?.lines()?.mapNotNull { line ->
+            val rating = Rating.entries.firstOrNull { it.name == line.substringAfter("=") }
+            rating?.let { line.substringBefore("=") to it }
+        }?.toMap() ?: emptyMap()
+        set(value) = settings.putString(RATINGS, value.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" })
+
+    override var solutionLanguage: String?
+        get() = settings.getStringOrNull(LANGUAGE)
+        set(value) = if (value == null) settings.remove(LANGUAGE) else settings.putString(LANGUAGE, value)
+
     private companion object {
         const val PLAN = "study.plan"
         const val START = "study.start"
         const val DONE = "study.done"
+        const val RATINGS = "study.ratings"
+        const val LANGUAGE = "study.solutionLanguage"
     }
 }
 
@@ -41,4 +62,6 @@ class MemoryStudyStore(
     override var planText: String? = null,
     override var startEpochDay: Long? = null,
     override var done: Set<String> = emptySet(),
+    override var ratings: Map<String, Rating> = emptyMap(),
+    override var solutionLanguage: String? = null,
 ) : StudyStore

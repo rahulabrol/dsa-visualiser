@@ -1,4 +1,4 @@
-package com.rahulabrol.dsa.visualiser.lesson
+package com.rahulabrol.dsa.visualiser.ui.blocks
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

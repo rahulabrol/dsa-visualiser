@@ -53,5 +53,9 @@ class CurriculumTest {
         assertEquals("bubble_sort", curriculum.topic("bubble")?.visualiser)
         assertNull(curriculum.topic("nope"))
         assertNull(curriculum.unitOf("nope"))
+        val task = curriculum.lessonTask("two_pointers.p1")!!
+        assertEquals("two_pointers" to "arrays", task.topicId to task.unitId)
+        assertEquals(LessonKind.PROBLEM, task.lesson.kind)
+        assertNull(curriculum.lessonTask("nope"))
     }
 }

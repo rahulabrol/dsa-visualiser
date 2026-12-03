@@ -188,8 +188,8 @@ Running arbitrary code on a cheap phone, offline, isn't realistic for v1. So:
 
 ## 9. Open decisions
 
-1. **Solution languages:** recommended pseudocode + **C++, Java, Python** (most used in
-   placements), with Kotlin optional. Fewer languages means faster content and fewer bugs.
+1. ~~**Solution languages**~~ **Decided:** C++, Java and Python, in that order (most used in
+   placements). Kotlin can be added later if learners ask.
 2. **Daily-time question:** should plan setup also ask "how much time per day?" (more accurate),
    or keep the four fixed presets (simpler)? Recommendation: presets now, "Custom" later.
 3. **Course language at launch:** English only first, with Hindi as the first translation?

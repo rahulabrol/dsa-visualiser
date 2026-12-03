@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.rahulabrol.dsa.visualiser.study.LessonKind
 import com.rahulabrol.dsa.visualiser.study.LessonTask
+import com.rahulabrol.dsa.visualiser.study.Rating
 import com.rahulabrol.dsa.visualiser.study.Task
 import com.rahulabrol.dsa.visualiser.study.Tier
 import com.rahulabrol.dsa.visualiser.study.UnitTestTask
@@ -42,6 +43,9 @@ import visualiser.composeapp.generated.resources.action_back
 import visualiser.composeapp.generated.resources.date_day_month
 import visualiser.composeapp.generated.resources.date_weekday_day_month
 import visualiser.composeapp.generated.resources.months_short
+import visualiser.composeapp.generated.resources.rating_not_solved
+import visualiser.composeapp.generated.resources.rating_solved
+import visualiser.composeapp.generated.resources.rating_solved_with_hints
 import visualiser.composeapp.generated.resources.task_practice
 import visualiser.composeapp.generated.resources.task_problem
 import visualiser.composeapp.generated.resources.task_theory
@@ -115,6 +119,15 @@ fun tierLabel(tier: Tier): String = stringResource(
         Tier.STANDARD -> Res.string.tier_standard
         Tier.ADVANCED -> Res.string.tier_advanced
         Tier.EXTRA -> Res.string.tier_extra
+    },
+)
+
+@Composable
+fun ratingLabel(rating: Rating): String = stringResource(
+    when (rating) {
+        Rating.SOLVED -> Res.string.rating_solved
+        Rating.SOLVED_WITH_HINTS -> Res.string.rating_solved_with_hints
+        Rating.NOT_SOLVED -> Res.string.rating_not_solved
     },
 )
 

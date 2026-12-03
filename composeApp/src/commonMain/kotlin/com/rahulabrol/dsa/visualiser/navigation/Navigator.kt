@@ -17,6 +17,8 @@ sealed interface Screen {
     data class Topic(val topicId: String, val step: TopicStep? = null) : Screen
 
     data class Lesson(val lessonId: String) : Screen
+
+    data class Problem(val problemId: String) : Screen
 }
 
 /**

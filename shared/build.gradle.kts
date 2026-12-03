@@ -49,9 +49,9 @@ android {
     }
 }
 
-// ContentFilesTest reads the lesson files shipped by composeApp; rerun it when they change.
+// ContentFilesTest and StringsFileTest read composeApp's resources; rerun them when they change.
 tasks.named<Test>("jvmTest") {
-    inputs.dir(rootProject.file("composeApp/src/commonMain/composeResources/files/content"))
-        .withPropertyName("lessonContent")
+    inputs.dir(rootProject.file("composeApp/src/commonMain/composeResources"))
+        .withPropertyName("composeResources")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

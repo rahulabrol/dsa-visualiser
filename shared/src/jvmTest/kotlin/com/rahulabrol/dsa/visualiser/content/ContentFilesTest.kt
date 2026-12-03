@@ -2,6 +2,7 @@ package com.rahulabrol.dsa.visualiser.content
 
 import com.rahulabrol.dsa.visualiser.algorithms.AlgorithmCatalog
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
+import com.rahulabrol.dsa.visualiser.study.LessonKind
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -10,12 +11,22 @@ import kotlin.test.fail
 
 /**
  * Checks the real lesson files the app ships, in every language: they parse cleanly, belong to
- * a real lesson, and every visualiser they embed exists and accepts its input. JVM-only because
+ * a real lesson, and every visualiser they embed exists and accepts its input. Problem files
+ * use the problem format and must have a solution in every language of [ProblemDoc.LANGUAGES]. JVM-only because
  * it reads the files from disk; the parser itself is tested on all platforms.
  */
 class ContentFilesTest {
     private val root = File("../composeApp/src/commonMain/composeResources/files/content")
-    private val lessonIds = DsaCurriculum.curriculum.units.flatMap { u -> u.topics.flatMap { t -> t.lessons.map { it.id } } }.toSet()
+    private val lessons = DsaCurriculum.curriculum.units.flatMap { u -> u.topics.flatMap { it.lessons } }.associateBy { it.id }
+
+    private fun isProblem(file: File) = lessons[file.nameWithoutExtension]?.kind == LessonKind.PROBLEM
+
+    /** Parses a file with the parser its lesson kind needs: (issues, visuals, cards or sections). */
+    private fun check(file: File): Triple<List<ParseIssue>, List<Block.Visual>, Int> = if (isProblem(file)) {
+        ProblemParser.parse(file.readText()).let { Triple(it.issues, it.doc.visuals, it.doc.hints.size) }
+    } else {
+        LessonParser.parse(file.readText()).let { Triple(it.issues, it.doc.visuals, it.doc.cards.size) }
+    }
 
     private fun locales() = root.listFiles { f -> f.isDirectory }.orEmpty().sortedBy { it.name }
 
@@ -44,11 +55,17 @@ class ContentFilesTest {
         val problems = mutableListOf<String>()
         for (locale in locales()) for (file in lessons(locale)) {
             val where = "${locale.name}/${file.name}"
-            if (file.nameWithoutExtension !in lessonIds) problems += "$where: no lesson with this id in DsaCurriculum"
-            val result = LessonParser.parse(file.readText())
-            result.issues.forEach { problems += "$where:${it.line}: ${it.message}" }
-            if (result.doc.cards.isEmpty()) problems += "$where: no cards"
-            for (visual in result.doc.visuals) {
+            if (file.nameWithoutExtension !in lessons) problems += "$where: no lesson with this id in DsaCurriculum"
+            val (issues, visuals, parts) = check(file)
+            issues.forEach { problems += "$where:${it.line}: ${it.message}" }
+            if (parts == 0) problems += "$where: empty"
+            if (isProblem(file)) {
+                val languages = ProblemParser.parse(file.readText()).doc.solutions.map { it.language }
+                if (languages != ProblemDoc.LANGUAGES) {
+                    problems += "$where: solutions must be ${ProblemDoc.LANGUAGES} in that order, found $languages"
+                }
+            }
+            for (visual in visuals) {
                 val algorithm = AlgorithmCatalog[visual.algorithm]
                 when {
                     algorithm == null -> problems += "$where: unknown visualiser '${visual.algorithm}'"
@@ -64,10 +81,17 @@ class ContentFilesTest {
     fun translationsKeepTheSameCardsAndVisuals() {
         val english = File(root, "en")
         for (locale in locales().filter { it.name != "en" }) for (file in lessons(locale)) {
-            val original = LessonParser.parse(File(english, file.name).readText()).doc
-            val translated = LessonParser.parse(file.readText()).doc
-            assertEquals(original.cards.size, translated.cards.size, "${locale.name}/${file.name}: card count")
-            assertEquals(original.visuals, translated.visuals, "${locale.name}/${file.name}: visuals must match")
+            val where = "${locale.name}/${file.name}"
+            val (_, originalVisuals, originalParts) = check(File(english, file.name))
+            val (_, translatedVisuals, translatedParts) = check(file)
+            assertEquals(originalParts, translatedParts, "$where: card / hint count")
+            assertEquals(originalVisuals, translatedVisuals, "$where: visuals must match")
+            if (isProblem(file)) {
+                val original = ProblemParser.parse(File(english, file.name).readText()).doc
+                val translated = ProblemParser.parse(file.readText()).doc
+                assertEquals(original.solutions, translated.solutions, "$where: code is never translated")
+                assertEquals(original.examples.size, translated.examples.size, "$where: example count")
+            }
         }
     }
 }

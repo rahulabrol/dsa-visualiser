@@ -148,4 +148,26 @@ class StudyViewModelTest {
         vm.markDone("bubble.theory")
         assertEquals(setOf("bubble.theory"), store.done)
     }
+
+    @Test
+    fun ratingAProblemMarksItDoneAndIsSaved() {
+        val store = MemoryStudyStore()
+        val vm = viewModel(store)
+        vm.rate("two_pointers.p1", Rating.SOLVED_WITH_HINTS)
+        assertEquals(mapOf("two_pointers.p1" to Rating.SOLVED_WITH_HINTS), store.ratings)
+        assertTrue("two_pointers.p1" in store.done)
+        vm.rate("two_pointers.p1", Rating.SOLVED)
+        assertEquals(Rating.SOLVED, viewModel(store).state.value.ratings["two_pointers.p1"], "can change, survives restart")
+    }
+
+    @Test
+    fun solutionLanguageIsRememberedAndValidated() {
+        val store = MemoryStudyStore()
+        val vm = viewModel(store)
+        assertEquals("cpp", vm.state.value.solutionLanguage)
+        vm.setSolutionLanguage("python")
+        vm.setSolutionLanguage("cobol")
+        assertEquals("python", viewModel(store).state.value.solutionLanguage)
+        assertEquals("cpp", viewModel(MemoryStudyStore(solutionLanguage = "cobol")).state.value.solutionLanguage)
+    }
 }
