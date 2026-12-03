@@ -1,0 +1,46 @@
+package com.rahulabrol.dsa.visualiser.study
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class CurriculumTest {
+
+    @Test
+    fun fixturesAreValid() {
+        assertEquals(emptyList(), RealisticCurriculum.problems())
+        assertEquals(emptyList(), SmallCurriculum.problems())
+    }
+
+    @Test
+    fun detectsContentMistakes() {
+        val bad = Curriculum(
+            listOf(
+                unit("u", topic("a", Tier.CORE, "later"), topic("later", Tier.CORE), topic("x", Tier.CORE, "missing")),
+                StudyUnit("empty", "unit_empty", emptyList()),
+                unit("dup", topic("a", Tier.CORE)),
+                unit(
+                    "lessons",
+                    Topic("t", "t", Tier.STANDARD, listOf(Lesson("t.l", LessonKind.THEORY, 0, Tier.CORE))),
+                    Topic("none", "none", Tier.CORE, emptyList()),
+                ),
+            ),
+        ).problems().joinToString("\n")
+        listOf(
+            "needs 'later', which comes later",
+            "needs unknown topic 'missing'",
+            "unit 'empty' has no topics",
+            "duplicate id 'a'",
+            "has 0 minutes",
+            "is CORE inside STANDARD topic",
+            "topic 'none' has no lessons",
+        ).forEach { assertTrue(it in bad, "expected '$it' in:\n$bad") }
+    }
+
+    @Test
+    fun weekdayArithmeticWraps() {
+        assertEquals(Weekday.MONDAY, Weekday.SUNDAY.plus(1))
+        assertEquals(Weekday.SATURDAY, Weekday.MONDAY.plus(-2))
+        assertEquals(Weekday.WEDNESDAY, Weekday.WEDNESDAY.plus(700))
+    }
+}

@@ -15,13 +15,17 @@ Home: DSA roadmap  ->  Pick a duration  ->  Today's plan  ->  Topic
    programming), each a node showing its topics and estimated hours. The learner can explore it
    freely before committing to anything. No login, no sign-up.
 2. **"Start studying" → choose a duration.**
-   | Plan | Pace | Who it's for | What's included |
+   | Plan | Pace | Who it's for | What's included (measured, see below) |
    |---|---|---|---|
-   | 1 month | ~2 h/day | Interview soon, revising | Core topics, must-do problems only |
-   | 3 months | ~1.5 h/day | Placement season | Core + standard topics, more problems |
-   | 6 months | ~1 h/day | Steady learner (recommended) | Everything except the most advanced |
-   | 1 year | ~45 min/day | Beginner, alongside college | Everything, extra practice and revision weeks |
+   | 1 month | ~2 h/day, every day | Interview soon, revising | 33 core topics, ~50 must-do problems |
+   | 3 months | ~1.5 h/day | Placement season | 55 core + standard topics, ~115 problems |
+   | 6 months | ~1 h/day | Steady learner (recommended) | 63 topics (all but extras), ~140 problems |
+   | 1 year | ~45 min/day | Beginner, alongside college | All 70 topics, ~215 problems |
    | Custom (later) | They choose days/week and minutes/day | Anyone | Fitted to their time |
+
+   **1 month needs every day.** On weekdays only it is ~20 study days, which can't hold the core
+   at 2 h/day. The generator reports this instead of hiding it, and the setup screen should
+   explain it and suggest every day or 3 months.
 
    Two quick questions follow: **study days** (every day / weekdays only) and **start date**
    (today by default). The app shows a preview, e.g. "6 months · 1 h a day · 24 topics ·
@@ -67,8 +71,11 @@ Ordered so that each unit only needs earlier ones. **Tier** decides which plans 
 | 13 | Dynamic programming | 1-D DP (C), 2-D DP / grids (S), Knapsack (S), LCS / edit distance (A), DP on trees/bitmask (X) | DP table |
 | 14 | Advanced | Tries (A), Segment tree / Fenwick (X), Bit manipulation (S) | trie, tree |
 
-Problem counts per topic (target): about 3 for core in the 1-month plan, 5–6 in 3 months, 8 in
-6 months, 10+ in 1 year. In total that's roughly 120 / 220 / 320 / 420 problems.
+Each topic is written with problems for its own tier and every higher tier (about 10 for a core
+topic), so there is always more to practise than a plan can schedule. A plan takes the most
+important problems that fit its time, and every topic keeps at least one. The numbers in the
+table above are measured with a realistic copy of this curriculum by `PlanReportTest`. Rerun it
+whenever presets or content change, and update the table.
 
 ## 3. How a plan is generated
 

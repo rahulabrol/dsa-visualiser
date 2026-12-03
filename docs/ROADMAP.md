@@ -41,8 +41,9 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - **Ship v0.1:** APK on GitHub Releases plus a web link
 
 ### Phase 2: Study path (see [STUDY_PLAN.md](STUDY_PLAN.md))
-- [ ] Study engine in `shared`: curriculum model, plan generator (1 / 3 / 6 / 12 months),
-      rescheduling, spaced repetition, content parser, all with tests
+- [x] Study engine in `shared`: curriculum model, plan generator (1 / 3 / 6 / 12 months),
+      trimming, even pacing, rescheduling, with tests
+- [ ] Spaced repetition and the content parser
 - [ ] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
 - [ ] Local progress storage with export/import (no account)
 - [ ] Topic page (Learn / Watch / Practise / Solve), lesson reader with inline visualisers
