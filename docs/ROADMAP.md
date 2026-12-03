@@ -36,29 +36,32 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [x] `shared/core`: `Step` model, `Algorithm` interface, metadata (complexity, pseudocode)
 - [x] Step player in `composeApp`: play/pause, step forward/back, speed, scrubber
 - [x] Array bar renderer and pseudocode panel that highlights the current line
-- [ ] Sorting: ~~bubble~~ (done), selection, insertion, merge, quick, heap, counting
+- [ ] Sorting: ~~bubble~~ (done), selection, insertion, merge, quick, counting
 - [ ] Custom input (type an array or randomise) with size limits
-- [ ] Home screen: topic list → algorithm → visualiser
 - **Ship v0.1:** APK on GitHub Releases plus a web link
 
-### Phase 2: Linear structures and searching
-- [ ] Linear/binary search, two pointers, sliding window, prefix sums
-- [ ] Stack, queue, deque, linked list (insert/delete/reverse/cycle detection)
-- [ ] Hashing (chaining and open addressing)
+### Phase 2: Study path (see [STUDY_PLAN.md](STUDY_PLAN.md))
+- [ ] Study engine in `shared`: curriculum model, plan generator (1 / 3 / 6 / 12 months),
+      rescheduling, spaced repetition, content parser, all with tests
+- [ ] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
+- [ ] Local progress storage with export/import (no account)
+- [ ] Topic page (Learn / Watch / Practise / Solve), lesson reader with inline visualisers
+- [ ] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
+- [ ] Content: Unit 0 Foundations and Unit 1 Arrays, fully authored
+- **Ship v0.2:** first full study experience
 
-### Phase 3: Non-linear structures
-- [ ] Binary tree traversals, BST insert/delete/search, AVL rotations
-- [ ] Heap / priority queue, trie, union-find
-- [ ] Graphs: BFS, DFS, Dijkstra, topological sort, MST (Kruskal/Prim), with an editable graph canvas
-- [ ] DP table visualiser: fibonacci, knapsack, LCS, edit distance, coin change
-- [ ] Recursion tree and backtracking (N-Queens, subsets)
+### Phase 3: Linear units (content + visualisers + practice + problems per unit)
+- [ ] Searching: linear, binary search and variants
+- [ ] Sorting unit content (uses Phase 1 visualisers)
+- [ ] Strings, Hashing (chaining and open addressing)
+- [ ] Linked lists, Stacks & queues (incl. monotonic stack)
 
-### Phase 4: Practice (the "practising DSA" part)
-- [ ] **Predict the next step:** pause the trace and ask which elements get swapped or visited next
-- [ ] Complexity quizzes and "which algorithm is this?" challenges
-- [ ] Dry-run exercises: the learner fills in the DP table or traversal order and the app checks it
-- [ ] Local progress, streaks and spaced repetition (stored on device, no account)
-- [ ] Problem sets mapped to common interview patterns
+### Phase 4: Non-linear units
+- [ ] Recursion & backtracking (recursion tree, subsets, N-Queens)
+- [ ] Trees (traversals, BST, AVL), Heaps / priority queue
+- [ ] Graphs with an editable graph canvas: BFS, DFS, topo sort, Dijkstra, union-find, MST
+- [ ] Greedy, Dynamic programming (DP table visualiser), Advanced (tries, segment trees, bits)
+- [ ] Unit tests and revision weeks across all units
 
 ### Phase 5: Reach and scale
 - [ ] Translations (Hindi, Spanish, Portuguese, Bengali, Indonesian, Arabic, ...) via community
@@ -74,3 +77,11 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 3. Metadata: complexity, pseudocode, explanations in string resources
 4. Works in the visualiser on Android and Web at 360dp width
 5. At least one practice question
+
+## Definition of done for each new topic
+1. Theory cards (one idea per card) with at least one inline visualiser
+2. Practice checks the app can grade offline (predict-next-step, MCQ or dry-run)
+3. Problems for every tier, in our own words, each with hints, approach, solutions and a tested
+   reference solution
+4. Tier and minutes set so plan generation includes it correctly
+5. Reviewed for correctness by a second person
