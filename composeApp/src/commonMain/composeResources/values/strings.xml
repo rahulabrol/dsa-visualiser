@@ -5,10 +5,13 @@
     <string name="algo_bubble_sort">Bubble sort</string>
 
     <!-- Algorithm facts -->
-    <string name="info_time">Time: best %1$s, average %2$s, worst %3$s</string>
-    <string name="info_space">Extra space: %1$s</string>
-    <string name="info_stable">Stable: keeps equal values in order</string>
-    <string name="info_not_stable">Not stable: may reorder equal values</string>
+    <string name="info_title">Complexity</string>
+    <string name="info_best">Best %1$s</string>
+    <string name="info_average">Average %1$s</string>
+    <string name="info_worst">Worst %1$s</string>
+    <string name="info_space">Space %1$s</string>
+    <string name="info_stable">Stable</string>
+    <string name="info_not_stable">Not stable</string>
 
     <!-- Shared step explanations (array algorithms) -->
     <string name="step_start">Press play, or step forward to go one step at a time.</string>
@@ -192,7 +195,6 @@
     <string name="today_upcoming">Coming up</string>
     <string name="today_upcoming_day">%1$s · %2$d tasks · %3$d min</string>
     <string name="today_finished">You finished your plan. Keep practising with revision days or start a new plan.</string>
-    <string name="today_roadmap">Roadmap</string>
     <string name="today_new_plan">New plan</string>
     <string name="new_plan_title">Start a new plan?</string>
     <string name="new_plan_body">Your current schedule is replaced. Work you have finished is kept.</string>
@@ -251,7 +253,7 @@
     <string name="lesson_card_of">Card %1$d of %2$d</string>
     <string name="lesson_previous">Previous</string>
     <string name="lesson_next">Next</string>
-    <string name="lesson_finish">Finish and mark done</string>
+    <string name="lesson_finish">Mark done</string>
     <string name="lesson_close">Close</string>
     <string name="lesson_missing">This lesson is still being written.</string>
     <string name="lesson_failed">This lesson could not be opened. Please report it so we can fix it.</string>
@@ -273,7 +275,8 @@
     <string name="problem_show_approach">Show the approach</string>
     <string name="problem_solution">Solution</string>
     <string name="problem_show_solution">Show the solution</string>
-    <string name="problem_complexity">Time %1$s · Space %2$s</string>
+    <string name="problem_time">Time %1$s</string>
+    <string name="problem_space">Space %1$s</string>
     <string name="problem_rate">How did it go?</string>
     <string name="problem_rate_hint">Be honest: problems you found hard come back on revision days.</string>
     <string name="problem_rate_used_help">You used some help, so "Solved with hints" is the honest choice. Hard problems come back on revision days.</string>
@@ -289,4 +292,40 @@
     <string name="language_cpp">C++</string>
     <string name="language_java">Java</string>
     <string name="language_python">Python</string>
+
+    <!-- App shell -->
+    <string name="tab_today">Today</string>
+    <string name="tab_roadmap">Roadmap</string>
+    <string name="tab_progress">Progress</string>
+    <string name="percent">%1$d%</string>
+    <string name="today_empty_title">Plan your DSA journey</string>
+    <string name="today_empty_body">Pick 1, 3, 6 or 12 months and get a day-by-day plan of lessons, visualisers and problems. Everything works offline.</string>
+    <string name="today_empty_action">Choose a plan</string>
+    <string name="today_work">Today's work</string>
+    <string name="task_kind_theory">Learn</string>
+    <string name="task_kind_visual">Watch</string>
+    <string name="task_kind_practice">Practise</string>
+    <string name="task_kind_problem">Solve</string>
+    <string name="task_kind_unit_test">Unit test</string>
+    <string name="task_kind_minutes">%1$s · %2$d min</string>
+    <string name="task_kind_minutes_soon">%1$s · %2$d min · coming soon</string>
+    <string name="action_watch_named">Watch %1$s run</string>
+    <string name="roadmap_unit_meta">%1$d topics · %2$d of %3$d lessons done</string>
+    <string name="roadmap_start_title">Ready when you are</string>
+    <string name="roadmap_start_body">Browse freely. When you want a schedule, pick a plan length and the app spreads this roadmap over your days.</string>
+    <string name="topic_done">Topic complete</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Progress</string>
+    <string name="progress_scope_plan">Across your current plan</string>
+    <string name="progress_scope_course">No plan yet: these numbers cover the whole course</string>
+    <string name="progress_time">Time studied</string>
+    <string name="progress_time_value">%1$d h %2$d min</string>
+    <string name="progress_topics">Topics done</string>
+    <string name="progress_problems">Problems done</string>
+    <string name="progress_value_of">%1$d / %2$d</string>
+    <string name="progress_ratings">How your problems went</string>
+    <string name="progress_ratings_empty">Rate a problem after you try it, and your results show up here.</string>
+    <string name="progress_units">Units</string>
+    <string name="progress_unit_value">%1$d of %2$d</string>
 </resources>

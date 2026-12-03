@@ -106,24 +106,45 @@ class LessonActions(val finish: () -> Unit, val back: () -> Unit)
 - Only short-lived visual state stays in the composable: which tab or card is showing,
   whether a unit is expanded. Anything that must survive a restart goes through a ViewModel
   into a store.
-- **Features don't import other features.** Shared widgets go in `ui/` (e.g. `TopBar`,
-  `TierPill`, `formatDate`); visualiser parts (`ArrayBars`, `ExplanationCard`,
+- **Features don't import other features.** Shared widgets go in `ui/` (e.g. `formatDate`,
+  `taskIcon`); visualiser parts (`ArrayBars`, `ExplanationCard`,
   `PlayerControls`) live in `visualiser/` and `player/` so a lesson can embed them.
 - App-wide study state (plan, done ids, readable lessons, set-up previews) lives in one
   `StudyViewModel`, because Roadmap, Today, Topic and the lesson reader all read it.
 
 ### 4.2 Navigation
-`navigation/Navigator` is a small back stack of `Screen` values (`Roadmap`, `Setup`, `Today`,
-`Topic(id, step)`, `Lesson(id)`, `Visualiser(id)`), held in a ViewModel so it survives rotation.
-`BackHandler` pops it on Android, and `AnimatedContent` slides in the direction of travel. A
+`navigation/Navigator` is a small back stack of `Screen` values. Three are tabs (`Today`,
+`Roadmap`, `Progress`, shown in `TabBar`); the rest are pushed on top (`Setup`, `Topic`,
+`Lesson`, `Problem`, `Visualiser`). Back on a tab root other than Today goes to Today, then
+leaves the app. `NavHost` plays the moves: push slides in from the right, pop reverses it, a
+tab switch cross-fades. It drives a `SeekableTransitionState` from `PredictiveBackHandler`, so
+the Android back gesture previews the screen underneath; iOS swipe-back and the browser's back
+use the same handler. `Screen.Tabs` is a getter, not a stored list: a stored list built while
+the interface initialises holds `null` for the object being initialised. A
 navigation library is deliberately not used, to keep the APK small. Revisit if deep links or
 many more screens arrive.
 
-### 4.3 Dependency injection
+### 4.3 Design kit (`theme/`, `ui/Design.kt`)
+One brand look on every platform (like coding-practice sites), with native behaviour: the
+platform's back gesture, haptics, system font scale and dark mode.
+- `theme/Theme.kt`: a full Material 3 colour scheme for light and dark (cool grey background,
+  white cards, one blue accent), `AppTheme.colors` for difficulty and success colours
+  (Okabe–Ito based, colour-blind safe), Inter typography and the shape scale.
+- `ui/Design.kt`: build screens from these, not raw Material widgets: `AppScaffold` (large
+  collapsing title on tab roots, pinned bar with a title that fades in on detail screens),
+  `AppCard`, `SectionHeader`, `Badge`/`DifficultyBadge`/`TierPill`, `PrimaryButton`/
+  `TonalButton`/`SecondaryButton`, `ChoiceChip`, `ProgressBar`/`ProgressRing`, `DoneToggle`,
+  `EmptyState`, `IconText`, `rememberHaptics()` and the `Space` constants.
+- Icons are Material Symbols Rounded converted to vector XML in
+  `composeResources/drawable/ic_*.xml` (`_fill1` = filled variant). Add only icons you use.
+  Fonts are Inter subsets (four static weights) in `composeResources/font/`. Licences are
+  credited in the README.
+
+### 4.4 Dependency injection
 `AppContainer` builds the stores and content source by hand. There is no DI framework, for the
 same reason. `App(container)` takes it as a parameter, so a test or preview can pass fakes.
 
-### 4.4 UI rules (from CLAUDE.md, applied)
+### 4.5 UI rules (from CLAUDE.md, applied)
 - **Text:** every user-visible string is in `composeResources/values/strings.xml`. Use format
   arguments; never join translated pieces. Domain code emits keys, and `textOf(key)` resolves
   them. `StringKeysTest` checks that every key exists.
@@ -139,8 +160,8 @@ same reason. `App(container)` takes it as a parameter, so a test or preview can 
 
 **Opening the app.** `App` creates `StudyViewModel(store, content)`. That loads the plan
 (`PlanCodec.decode`), the start date and the done ids, then reads `files/content/index.txt` in
-the background to learn which lessons are readable. The `Navigator` starts on `Today` if there
-is a plan, otherwise on `Roadmap`.
+the background to learn which lessons are readable. The `Navigator` always starts on `Today`, which shows the plan if there
+is a plan; without one it shows an empty state that leads to set-up.
 
 **Ticking a task.** `TodayScreen` calls `actions.toggleDone(id)`, `StudyViewModel` saves the
 new done set to the store, the state updates, and every screen that reads it recomposes.
@@ -288,6 +309,8 @@ format if old saves could misread it.
 | Decision | Why | Revisit when |
 |---|---|---|
 | Algorithms emit traces; the UI only replays | Stepping back, scrubbing and practice ("predict the next step") all come for free | never |
+| One brand look on all platforms, native behaviour (back gesture, haptics) | Learners switch devices; one design is cheaper to build and test | a platform's users report it feels foreign |
+| Inter and Material Symbols bundled as subsets | Same look offline everywhere; about 300 KB of fonts | APK budget gets tight |
 | Own back stack, no navigation library | Few screens; smaller APK | deep links or 10+ screens |
 | Hand-wired `AppContainer`, no DI framework | Small graph; readable; smaller APK | many more dependencies |
 | Plan saved as versioned text (`PlanCodec`) | No serialization library; easy to debug | export/import needs a richer format |

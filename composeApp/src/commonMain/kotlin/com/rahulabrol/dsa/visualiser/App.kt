@@ -1,20 +1,11 @@
 package com.rahulabrol.dsa.visualiser
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
@@ -30,7 +21,11 @@ import com.rahulabrol.dsa.visualiser.problem.ProblemViewModel
 import com.rahulabrol.dsa.visualiser.ui.taskTitle
 import com.rahulabrol.dsa.visualiser.lesson.LessonReaderScreen
 import com.rahulabrol.dsa.visualiser.lesson.LessonViewModel
+import com.rahulabrol.dsa.visualiser.navigation.NavHost
 import com.rahulabrol.dsa.visualiser.navigation.Navigator
+import com.rahulabrol.dsa.visualiser.navigation.TabBar
+import com.rahulabrol.dsa.visualiser.progress.ProgressScreen
+import com.rahulabrol.dsa.visualiser.study.ProgressSummary
 import com.rahulabrol.dsa.visualiser.navigation.Screen
 import com.rahulabrol.dsa.visualiser.plan.PlanSetupScreen
 import com.rahulabrol.dsa.visualiser.plan.SetupActions
@@ -65,7 +60,6 @@ private fun Task.hasContent(readable: Set<String>): Boolean = when (this) {
     else -> false
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 @Preview
 fun App(container: AppContainer = remember { AppContainer() }) {
@@ -74,9 +68,9 @@ fun App(container: AppContainer = remember { AppContainer() }) {
             val study = viewModel { StudyViewModel(container.studyStore, container.lessonContent) }
             val state by study.state.collectAsStateWithLifecycle()
             val setup by study.setup.collectAsStateWithLifecycle()
-            val navigator = viewModel { Navigator(if (study.state.value.plan != null) Screen.Today else Screen.Roadmap) }
+            val navigator = viewModel { Navigator(Screen.Today) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { study.refreshToday() }
-            BackHandler(enabled = navigator.canGoBack) { navigator.pop() }
+            val tabBar: @Composable () -> Unit = { TabBar(navigator.tab) { tab -> navigator.switchTab(tab) } }
 
             val openSetup = {
                 study.openSetup()
@@ -97,7 +91,6 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                     replan = study::replan,
                     acceptReplan = study::acceptReplan,
                     dismissReplan = study::dismissReplan,
-                    openRoadmap = { navigator.push(Screen.Roadmap) },
                     newPlan = openSetup,
                 )
             }
@@ -106,7 +99,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                     selectDuration = study::selectDuration,
                     selectStudyDays = study::selectStudyDays,
                     selectStart = study::selectStart,
-                    confirm = { if (study.confirmSetup()) navigator.resetTo(Screen.Today) },
+                    confirm = { if (study.confirmSetup()) navigator.switchTab(Screen.Today) },
                     back = { navigator.pop() },
                 )
             }
@@ -122,22 +115,20 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                 )
             }
 
-            AnimatedContent(
-                targetState = navigator.current,
-                transitionSpec = {
-                    val dir = if (navigator.forward) 1 else -1
-                    (slideInHorizontally(tween(260)) { dir * it / 6 } + fadeIn(tween(220))) togetherWith
-                        (slideOutHorizontally(tween(260)) { -dir * it / 6 } + fadeOut(tween(160)))
-                },
-                label = "screen",
-            ) { screen ->
+            NavHost(navigator) { screen ->
                 when (screen) {
                     Screen.Roadmap -> RoadmapScreen(
                         curriculum = DsaCurriculum.curriculum,
+                        done = state.done,
                         onWatch = watch,
                         onOpenTopic = openTopic,
                         onStart = if (state.plan == null) openSetup else null,
-                        onBack = if (navigator.canGoBack) ({ navigator.pop() }) else null,
+                        tabBar = tabBar,
+                    )
+                    Screen.Progress -> ProgressScreen(
+                        summary = ProgressSummary.of(DsaCurriculum.curriculum, state.done, state.ratings, state.plan?.tasks?.map { it.id }?.toSet()),
+                        hasPlan = state.plan != null,
+                        tabBar = tabBar,
                     )
                     Screen.Setup -> PlanSetupScreen(setup, state.today, hasProgress = state.done.isNotEmpty(), setupActions)
                     Screen.Today -> TodayScreen(
@@ -147,6 +138,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                         },
                         hasContent = { task -> task.hasContent(state.readable) },
                         actions = todayActions,
+                        tabBar = tabBar,
                     )
                     is Screen.Topic -> {
                         val curriculum = DsaCurriculum.curriculum

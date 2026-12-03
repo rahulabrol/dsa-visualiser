@@ -17,6 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.Alignment
+import com.rahulabrol.dsa.visualiser.theme.AppTheme
+import com.rahulabrol.dsa.visualiser.ui.AppIcon
+import visualiser.composeapp.generated.resources.ic_info
+import visualiser.composeapp.generated.resources.ic_lightbulb_fill1
+import visualiser.composeapp.generated.resources.ic_warning
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,7 +88,12 @@ private fun ListItems(items: List<List<Run>>, marker: (Int) -> String) {
 
 @Composable
 fun CodeBlock(code: String, modifier: Modifier = Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(
+        modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         // Long lines scroll sideways instead of wrapping, so indentation stays readable.
         SelectionContainer {
             Text(
@@ -93,13 +106,14 @@ fun CodeBlock(code: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** An aside: the kind is a word ("Tip"), with an accent bar; never colour alone. */
+/** An aside: the kind is an icon plus a word ("Tip"), with an accent bar; never colour alone. */
 @Composable
 private fun Callout(block: Block.Callout) {
-    val accent = when (block.kind) {
-        CalloutKind.NOTE -> MaterialTheme.colorScheme.outline
-        CalloutKind.TIP -> MaterialTheme.colorScheme.primary
-        CalloutKind.WARNING -> MaterialTheme.colorScheme.error
+    val scheme = MaterialTheme.colorScheme
+    val (accent, icon) = when (block.kind) {
+        CalloutKind.NOTE -> scheme.onSurfaceVariant to Res.drawable.ic_info
+        CalloutKind.TIP -> scheme.primary to Res.drawable.ic_lightbulb_fill1
+        CalloutKind.WARNING -> AppTheme.colors.hard to Res.drawable.ic_warning
     }
     val label = stringResource(
         when (block.kind) {
@@ -108,11 +122,19 @@ private fun Callout(block: Block.Callout) {
             CalloutKind.WARNING -> Res.string.callout_warning
         },
     )
-    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = accent.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.25f)),
+    ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(accent))
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AppIcon(icon, null, size = 18.dp, tint = accent)
+                    Spacer(Modifier.width(6.dp))
+                    Text(label, style = MaterialTheme.typography.labelLarge, color = accent)
+                }
                 block.blocks.forEach { LessonBlock(it) }
             }
         }

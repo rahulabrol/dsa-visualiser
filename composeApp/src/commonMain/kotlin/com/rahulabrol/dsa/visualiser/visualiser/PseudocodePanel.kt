@@ -54,7 +54,12 @@ fun PseudocodePanel(lines: List<CodeLine>, currentLine: Int?, modifier: Modifier
     val accent = MaterialTheme.colorScheme.primary
     val code = codeFontFamily()
 
-    Surface(modifier, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(
+        modifier,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         Column(Modifier.padding(vertical = 10.dp)) {
             Text(
                 stringResource(Res.string.pseudocode_title),

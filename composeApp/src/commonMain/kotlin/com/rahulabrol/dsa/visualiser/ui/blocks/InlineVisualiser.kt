@@ -10,6 +10,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import com.rahulabrol.dsa.visualiser.ui.AppCard
+import com.rahulabrol.dsa.visualiser.ui.RowDivider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahulabrol.dsa.visualiser.algorithms.AlgorithmCatalog
@@ -51,7 +55,8 @@ fun InlineVisualiser(block: Block.Visual, modifier: Modifier = Modifier) {
             setSpeed = player::setSpeed,
         )
     }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // One panel: the bars, what is happening, and the player.
+    AppCard(modifier.fillMaxWidth(), padding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
         ArrayBars(
             array = state.array,
             highlight = state.highlight,
@@ -59,7 +64,8 @@ fun InlineVisualiser(block: Block.Visual, modifier: Modifier = Modifier) {
             description = stringResource(Res.string.bars_description, state.array.values.joinToString()),
             modifier = Modifier.fillMaxWidth().height(170.dp),
         )
-        ExplanationCard(state)
+        RowDivider(Modifier.padding(vertical = 8.dp))
+        ExplanationCard(state, Modifier.padding(horizontal = 4.dp), framed = false)
         PlayerControls(state.position, state.trace.size, state.isPlaying, state.speed, actions)
     }
 }
