@@ -101,9 +101,10 @@ class TodayActions(
  * reported plainly with a way to re-plan; there are no streaks to lose.
  *
  * @param visualiserFor the algorithm a task's "Watch" lesson can open now, if any.
+ * @param hasContent whether the task has something to open yet (else "coming soon").
  */
 @Composable
-fun TodayScreen(state: StudyState, visualiserFor: (Task) -> String?, actions: TodayActions) {
+fun TodayScreen(state: StudyState, visualiserFor: (Task) -> String?, hasContent: (Task) -> Boolean, actions: TodayActions) {
     val plan = state.plan ?: return
     var confirmNewPlan by rememberSaveable { mutableStateOf(false) }
 
@@ -122,7 +123,7 @@ fun TodayScreen(state: StudyState, visualiserFor: (Task) -> String?, actions: To
             item {
                 when {
                     state.finished -> Message(stringResource(Res.string.today_finished))
-                    else -> TodayCard(state, visualiserFor, actions)
+                    else -> TodayCard(state, visualiserFor, hasContent, actions)
                 }
             }
             val upcoming = state.upcoming(5)
@@ -207,7 +208,7 @@ private fun BehindBanner(count: Int, onReplan: () -> Unit) {
 }
 
 @Composable
-private fun TodayCard(state: StudyState, visualiserFor: (Task) -> String?, actions: TodayActions) {
+private fun TodayCard(state: StudyState, visualiserFor: (Task) -> String?, hasContent: (Task) -> Boolean, actions: TodayActions) {
     val day = state.todayPlan
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -239,7 +240,7 @@ private fun TodayCard(state: StudyState, visualiserFor: (Task) -> String?, actio
                 day.kind == DayKind.REVISION -> CardText(stringResource(Res.string.today_revision))
                 day.kind == DayKind.CATCH_UP -> CardText(stringResource(Res.string.today_catch_up))
                 else -> {
-                    day.tasks.forEach { task -> TaskRow(task, task.id in state.done, visualiserFor(task), actions) }
+                    day.tasks.forEach { task -> TaskRow(task, task.id in state.done, visualiserFor(task), hasContent(task), actions) }
                     if (day.tasks.all { it.id in state.done }) CardText(stringResource(Res.string.today_all_done))
                 }
             }
@@ -257,7 +258,7 @@ private fun CardText(text: String) {
  * tests have no screen yet, so their whole row ticks.
  */
 @Composable
-private fun TaskRow(task: Task, done: Boolean, visualiser: String?, actions: TodayActions) {
+private fun TaskRow(task: Task, done: Boolean, visualiser: String?, hasContent: Boolean, actions: TodayActions) {
     val title = taskTitle(task)
     val markLabel = stringResource(Res.string.task_mark_done, title)
     val opensTopic = task is LessonTask
@@ -288,7 +289,7 @@ private fun TaskRow(task: Task, done: Boolean, visualiser: String?, actions: Tod
                 color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                if (visualiser != null) {
+                if (hasContent) {
                     stringResource(Res.string.task_minutes, task.minutes)
                 } else {
                     stringResource(Res.string.task_coming_soon, task.minutes)
@@ -325,5 +326,5 @@ private fun Message(text: String) {
 private fun TodayPreview() = AppTheme {
     val plan = PlanGenerator.generate(DsaCurriculum.curriculum, PlanOptions.of(Duration.SIX_MONTHS))
     val state = StudyState(plan = plan, start = LocalDate(2026, 12, 1), today = LocalDate(2026, 12, 4), done = setOf("course.theory"))
-    Surface { TodayScreen(state, { null }, TodayActions({}, {}, {}, {}, {}, {}, {}, {})) }
+    Surface { TodayScreen(state, { null }, { false }, TodayActions({}, {}, {}, {}, {}, {}, {}, {})) }
 }

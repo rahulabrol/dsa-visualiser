@@ -1,6 +1,8 @@
 package com.rahulabrol.dsa.visualiser.study
 
 import androidx.lifecycle.ViewModel
+import com.rahulabrol.dsa.visualiser.data.LessonContent
+import com.rahulabrol.dsa.visualiser.data.StudyStore
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +59,8 @@ data class StudyState(
     val today: LocalDate,
     val done: Set<String> = emptySet(),
     val replanOffer: ReplanOffer? = null,
+    /** Lessons with written content; the rest show "coming soon". */
+    val readable: Set<String> = emptySet(),
 ) {
     /** Days since the plan started; negative before it starts. */
     val offset: Int get() = start?.let { (today.toEpochDays() - it.toEpochDays()).toInt() } ?: 0
@@ -93,6 +97,7 @@ data class StudyState(
  */
 class StudyViewModel(
     private val store: StudyStore,
+    private val content: LessonContent? = null,
     private val curriculum: Curriculum = DsaCurriculum.curriculum,
     private val clock: () -> LocalDate = { Clock.System.todayIn(TimeZone.currentSystemDefault()) },
     private val background: CoroutineDispatcher = Dispatchers.Default,
@@ -105,6 +110,15 @@ class StudyViewModel(
     val setup: StateFlow<SetupState> = _setup.asStateFlow()
     private var previewJob: Job? = null
 
+    init {
+        content?.let { source ->
+            viewModelScope.launch {
+                val readable = runCatching { source.available() }.getOrDefault(emptySet())
+                _state.update { it.copy(readable = readable) }
+            }
+        }
+    }
+
     private fun load(): StudyState {
         val plan = store.planText?.let { PlanCodec.decode(it, curriculum) }
         val start = store.startEpochDay?.let { LocalDate.fromEpochDays(it) }
@@ -113,6 +127,10 @@ class StudyViewModel(
 
     /** Call when the app returns to the foreground: the date may have changed. */
     fun refreshToday() = _state.update { it.copy(today = clock()) }
+
+    fun markDone(taskId: String) {
+        if (taskId !in _state.value.done) toggleDone(taskId)
+    }
 
     fun toggleDone(taskId: String) {
         val done = _state.value.done.let { if (taskId in it) it - taskId else it + taskId }

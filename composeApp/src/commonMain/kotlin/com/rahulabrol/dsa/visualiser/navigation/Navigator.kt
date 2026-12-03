@@ -15,6 +15,8 @@ sealed interface Screen {
 
     /** @property step the tab to open on, or `null` for the first one with work left. */
     data class Topic(val topicId: String, val step: TopicStep? = null) : Screen
+
+    data class Lesson(val lessonId: String) : Screen
 }
 
 /**

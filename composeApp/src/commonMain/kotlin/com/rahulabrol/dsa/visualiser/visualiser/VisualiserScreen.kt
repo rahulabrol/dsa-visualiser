@@ -184,9 +184,9 @@ private fun Bars(state: PlayerUiState, modifier: Modifier) {
 }
 
 @Composable
-private fun ExplanationCard(state: PlayerUiState) {
+internal fun ExplanationCard(state: PlayerUiState, modifier: Modifier = Modifier) {
     Surface(
-        Modifier.fillMaxWidth(),
+        modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {

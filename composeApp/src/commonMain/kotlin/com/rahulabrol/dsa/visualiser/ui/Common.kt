@@ -1,6 +1,8 @@
 package com.rahulabrol.dsa.visualiser.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -133,3 +135,15 @@ fun taskTitle(task: Task): String = when (task) {
 
 /** Problem ids end in `.p<n>`; the number shown is that n. */
 private fun problemNumber(task: LessonTask): Int = task.lesson.id.substringAfterLast(".p").toIntOrNull() ?: 1
+
+/** Which plans include the topic, as words: never colour alone. */
+@Composable
+fun TierPill(tier: Tier) {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    Text(
+        tierLabel(tier),
+        style = MaterialTheme.typography.labelSmall,
+        color = if (tier == Tier.CORE) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}

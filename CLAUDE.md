@@ -39,6 +39,11 @@ Before saying a change is done, run `./gradlew :shared:jvmTest` (algorithm chang
 
 ## Architecture
 
+**Read `docs/ARCHITECTURE.md` before adding a screen, algorithm, lesson or dependency.** It
+defines the layers (domain in `shared`, data and presentation in `composeApp`), the feature
+pattern (State + Actions + stateless Screen + ViewModel), navigation, storage, the lesson
+format and the testing rules.
+
 ```
 shared/      Pure Kotlin, NO Compose, NO platform APIs (except expect/actual in platform dirs).
   commonMain/.../core/        Step/trace model, Algorithm interface, complexity metadata

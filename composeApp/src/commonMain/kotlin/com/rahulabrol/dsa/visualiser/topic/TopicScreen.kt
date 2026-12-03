@@ -50,12 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.rahulabrol.dsa.visualiser.roadmap.TierPill
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import com.rahulabrol.dsa.visualiser.study.LessonItem
 import com.rahulabrol.dsa.visualiser.study.TopicProgress
 import com.rahulabrol.dsa.visualiser.study.TopicStep
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
+import com.rahulabrol.dsa.visualiser.ui.TierPill
 import com.rahulabrol.dsa.visualiser.ui.TopBar
 import com.rahulabrol.dsa.visualiser.ui.contentWidth
 import com.rahulabrol.dsa.visualiser.visualiser.textOf
@@ -65,6 +65,8 @@ import visualiser.composeapp.generated.resources.lesson_coming_soon
 import visualiser.composeapp.generated.resources.lesson_done
 import visualiser.composeapp.generated.resources.lesson_mark_done
 import visualiser.composeapp.generated.resources.lesson_open_visualiser
+import visualiser.composeapp.generated.resources.lesson_read
+import visualiser.composeapp.generated.resources.lesson_read_again
 import visualiser.composeapp.generated.resources.problem_extra_about
 import visualiser.composeapp.generated.resources.problem_extra_minutes
 import visualiser.composeapp.generated.resources.problem_n
@@ -87,6 +89,7 @@ import visualiser.composeapp.generated.resources.topic_unit
 
 class TopicActions(
     val toggleDone: (lessonId: String) -> Unit,
+    val read: (lessonId: String) -> Unit,
     val watch: (algorithmId: String) -> Unit,
     val openTopic: (topicId: String) -> Unit,
     val back: () -> Unit,
@@ -97,6 +100,7 @@ class TopicActions(
  * lists its lessons with done ticks, and opens content where it exists.
  *
  * @param visualiser the algorithm this topic's Watch step opens, if it exists yet.
+ * @param readable lesson ids that have written content to open in the reader.
  * @param initialStep the tab to open on; defaults to the first one with work left.
  */
 @Composable
@@ -105,6 +109,7 @@ fun TopicScreen(
     unitNumber: Int,
     unitTitleKey: String,
     visualiser: String?,
+    readable: Set<String>,
     initialStep: TopicStep?,
     actions: TopicActions,
 ) {
@@ -132,7 +137,13 @@ fun TopicScreen(
                         SolveList(progress.items(step), actions)
                     } else {
                         progress.items(step).forEach { item ->
-                            LessonCard(step, item, if (step == TopicStep.WATCH) visualiser else null, actions)
+                            LessonCard(
+                                step = step,
+                                item = item,
+                                visualiser = if (step == TopicStep.WATCH) visualiser else null,
+                                readable = item.lesson.id in readable,
+                                actions = actions,
+                            )
                         }
                     }
                 }
@@ -211,7 +222,7 @@ private fun StepTab(step: TopicStep, selected: Boolean, complete: Boolean, onCli
 }
 
 @Composable
-private fun LessonCard(step: TopicStep, item: LessonItem, visualiser: String?, actions: TopicActions) {
+private fun LessonCard(step: TopicStep, item: LessonItem, visualiser: String?, readable: Boolean, actions: TopicActions) {
     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,6 +242,10 @@ private fun LessonCard(step: TopicStep, item: LessonItem, visualiser: String?, a
             if (visualiser != null) {
                 Button({ actions.watch(visualiser) }, Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(Res.string.lesson_open_visualiser))
+                }
+            } else if (readable) {
+                Button({ actions.read(item.lesson.id) }, Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(if (item.done) Res.string.lesson_read_again else Res.string.lesson_read))
                 }
             } else {
                 Text(stringResource(Res.string.lesson_coming_soon), style = MaterialTheme.typography.bodyMedium)
@@ -346,8 +361,9 @@ private fun TopicPreview() = AppTheme {
             unitNumber = 4,
             unitTitleKey = "unit_sorting",
             visualiser = "bubble_sort",
+            readable = setOf("bubble.theory"),
             initialStep = TopicStep.SOLVE,
-            actions = TopicActions({}, {}, {}, {}),
+            actions = TopicActions({}, {}, {}, {}, {}),
         )
     }
 }

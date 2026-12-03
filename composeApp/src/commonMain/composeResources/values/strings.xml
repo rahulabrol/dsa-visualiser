@@ -244,4 +244,19 @@
     <string name="problem_extra_about">Problems marked extra practice are not in your plan. Do them if you have time.</string>
     <string name="solve_progress">%1$d of %2$d planned problems done</string>
 
+
+    <!-- Lesson reader -->
+    <string name="lesson_read">Start reading</string>
+    <string name="lesson_read_again">Read again</string>
+    <string name="lesson_card_of">Card %1$d of %2$d</string>
+    <string name="lesson_previous">Previous</string>
+    <string name="lesson_next">Next</string>
+    <string name="lesson_finish">Finish and mark done</string>
+    <string name="lesson_close">Close</string>
+    <string name="lesson_missing">This lesson is still being written.</string>
+    <string name="lesson_failed">This lesson could not be opened. Please report it so we can fix it.</string>
+    <string name="lesson_visual_unavailable">This visualiser is not available yet.</string>
+    <string name="callout_note">Note</string>
+    <string name="callout_tip">Tip</string>
+    <string name="callout_warning">Watch out</string>
 </resources>

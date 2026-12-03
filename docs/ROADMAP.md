@@ -43,12 +43,14 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 ### Phase 2: Study path (see [STUDY_PLAN.md](STUDY_PLAN.md))
 - [x] Study engine in `shared`: curriculum model, plan generator (1 / 3 / 6 / 12 months),
       trimming, even pacing, rescheduling, with tests
-- [ ] Spaced repetition and the content parser
+- [x] Content parser (lesson format in `shared/content`, validated by `ContentFilesTest`)
+- [ ] Spaced repetition
 - [x] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
 - [x] Topic screen: Learn / Watch / Practise / Solve tabs, done ticks, extra practice, prerequisites
 - [x] Local progress storage (no account)
 - [ ] Export/import progress file
-- [ ] Lesson reader with inline visualisers (needs the content parser)
+- [x] Lesson reader with inline visualisers; first lessons: How to use this course, Big-O, Bubble sort
+- [x] Architecture documented in `docs/ARCHITECTURE.md`
 - [ ] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
 - [ ] Content: Unit 0 Foundations and Unit 1 Arrays, fully authored
 - **Ship v0.2:** first full study experience

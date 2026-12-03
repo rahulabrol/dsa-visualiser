@@ -60,7 +60,7 @@ import com.rahulabrol.dsa.visualiser.study.Topic
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.TopBar
 import com.rahulabrol.dsa.visualiser.ui.contentWidth
-import com.rahulabrol.dsa.visualiser.ui.tierLabel
+import com.rahulabrol.dsa.visualiser.ui.TierPill
 import com.rahulabrol.dsa.visualiser.visualiser.textOf
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
@@ -221,18 +221,6 @@ private fun TopicRow(topic: Topic, onWatch: (String) -> Unit, onOpenTopic: (Stri
             Spacer(Modifier.width(8.dp))
         }
     }
-}
-
-/** Which plans include the topic, as words: never colour alone. */
-@Composable
-fun TierPill(tier: Tier) {
-    val outline = MaterialTheme.colorScheme.outlineVariant
-    Text(
-        tierLabel(tier),
-        style = MaterialTheme.typography.labelSmall,
-        color = if (tier == Tier.CORE) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.border(1.dp, outline, RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 2.dp),
-    )
 }
 
 @Composable

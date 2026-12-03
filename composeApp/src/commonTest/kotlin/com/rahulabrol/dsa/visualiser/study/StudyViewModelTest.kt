@@ -1,5 +1,8 @@
 package com.rahulabrol.dsa.visualiser.study
 
+import com.rahulabrol.dsa.visualiser.data.InMemoryLessonContent
+import com.rahulabrol.dsa.visualiser.data.MemoryStudyStore
+import com.rahulabrol.dsa.visualiser.data.StudyStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -128,5 +131,21 @@ class StudyViewModelTest {
     fun damagedStorageStartsFresh() {
         val vm = viewModel(MemoryStudyStore(planText = "nonsense", startEpochDay = 0))
         assertNull(vm.state.value.plan)
+    }
+
+    @Test
+    fun knowsWhichLessonsCanBeRead() {
+        val content = InMemoryLessonContent(mapOf("bubble.theory" to "# Bubble sort\nHi"))
+        val vm = StudyViewModel(MemoryStudyStore(), content, clock = { today }, background = Dispatchers.Main)
+        assertEquals(setOf("bubble.theory"), vm.state.value.readable)
+    }
+
+    @Test
+    fun markDoneNeverUndoes() {
+        val store = MemoryStudyStore()
+        val vm = viewModel(store)
+        vm.markDone("bubble.theory")
+        vm.markDone("bubble.theory")
+        assertEquals(setOf("bubble.theory"), store.done)
     }
 }
