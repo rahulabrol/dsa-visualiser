@@ -12,8 +12,8 @@ data class Complexity(val best: String, val average: String, val worst: String)
  *
  * @property id stable identifier, used for navigation and saved progress. Never change it.
  * @property nameKey string resource name of the display name.
- * @property pseudocodeKeys string resource names, one per pseudocode line. [Step.line] indexes
- *   into this list, so it must match the implementation line for line.
+ * @property pseudocode one entry per pseudocode line. [Step.line] indexes into this list, so it
+ *   must match the implementation line for line.
  * @property stable whether equal elements keep their order; `null` where it does not apply.
  */
 data class AlgorithmInfo(
@@ -23,8 +23,14 @@ data class AlgorithmInfo(
     val time: Complexity,
     val space: String,
     val stable: Boolean?,
-    val pseudocodeKeys: List<String>,
+    val pseudocode: List<CodeLine>,
 )
+
+/**
+ * One pseudocode line: [key] is the string resource with the code text, [indent] its nesting
+ * level (kept out of the text so translations and XML whitespace rules can't break it).
+ */
+data class CodeLine(val key: String, val indent: Int = 0)
 
 sealed interface InputError {
     data class TooLarge(val max: Int) : InputError

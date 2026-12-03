@@ -8,6 +8,7 @@ import com.rahulabrol.dsa.visualiser.core.ArrayAction.Swap
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
 import com.rahulabrol.dsa.visualiser.core.ArrayState
 import com.rahulabrol.dsa.visualiser.core.Category
+import com.rahulabrol.dsa.visualiser.core.CodeLine
 import com.rahulabrol.dsa.visualiser.core.Complexity
 import com.rahulabrol.dsa.visualiser.core.InputError
 import com.rahulabrol.dsa.visualiser.core.Trace
@@ -34,7 +35,9 @@ object BubbleSort : Algorithm<List<Int>, ArrayState> {
         time = Complexity(best = "O(n)", average = "O(n²)", worst = "O(n²)"),
         space = "O(1)",
         stable = true,
-        pseudocodeKeys = (0..6).map { "bubble_sort_code_$it" },
+        pseudocode = listOf(0, 1, 1, 2, 3, 1, 1).mapIndexed { line, indent ->
+            CodeLine("bubble_sort_code_$line", indent)
+        },
     )
 
     override fun sampleInput() = listOf(5, 1, 4, 2, 8, 3)

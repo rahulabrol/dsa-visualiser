@@ -21,8 +21,12 @@ abstract class SortingContract(private val algorithm: Algorithm<List<Int>, Array
         assertEquals(input, trace.initial.values, "initial state must be the input")
         assertEquals(expected, trace.final.values, "trace must replay to the sorted result for $input")
         assertEquals(input.indices.toSet(), trace.final.sorted, "every index must end marked sorted")
+        assertEquals(input.indices.toList(), trace.final.ids.sorted(), "ids must stay a permutation")
+        trace.final.ids.forEachIndexed { index, id ->
+            assertEquals(input[id], trace.final.values[index], "element $id must carry its value")
+        }
         trace.steps.forEach { step ->
-            assertTrue(step.line in algorithm.info.pseudocodeKeys.indices, "bad line ${step.line}")
+            assertTrue(step.line in algorithm.info.pseudocode.indices, "bad line ${step.line}")
         }
     }
 

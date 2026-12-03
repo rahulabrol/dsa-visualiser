@@ -19,7 +19,7 @@ data class Explanation(val key: String, val args: List<Any> = emptyList())
  *
  * @property action the change made in this step.
  * @property explanation one-sentence description of the step.
- * @property line 0-based index into [AlgorithmInfo.pseudocodeKeys] of the line being executed.
+ * @property line 0-based index into [AlgorithmInfo.pseudocode] of the line being executed.
  */
 data class Step<S>(
     val action: Action<S>,
