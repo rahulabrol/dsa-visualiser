@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rahulabrol.dsa.visualiser.study.DayKind
+import com.rahulabrol.dsa.visualiser.study.LessonTask
 import com.rahulabrol.dsa.visualiser.study.Duration
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import com.rahulabrol.dsa.visualiser.study.PlanDay
@@ -62,6 +64,7 @@ import visualiser.composeapp.generated.resources.roadmap_watch
 import visualiser.composeapp.generated.resources.task_coming_soon
 import visualiser.composeapp.generated.resources.task_mark_done
 import visualiser.composeapp.generated.resources.task_minutes
+import visualiser.composeapp.generated.resources.topic_open
 import visualiser.composeapp.generated.resources.today_all_done
 import visualiser.composeapp.generated.resources.today_behind
 import visualiser.composeapp.generated.resources.today_catch_up
@@ -85,6 +88,7 @@ import visualiser.composeapp.generated.resources.today_upcoming_day
 class TodayActions(
     val toggleDone: (taskId: String) -> Unit,
     val watch: (algorithmId: String) -> Unit,
+    val openTask: (Task) -> Unit,
     val replan: () -> Unit,
     val acceptReplan: (trim: Boolean) -> Unit,
     val dismissReplan: () -> Unit,
@@ -248,21 +252,34 @@ private fun CardText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
 }
 
-/** A task with a checkbox. The whole row toggles; done tasks are also struck through. */
+/**
+ * A task: the checkbox ticks it; the rest of the row opens its topic at the right tab. Unit
+ * tests have no screen yet, so their whole row ticks.
+ */
 @Composable
 private fun TaskRow(task: Task, done: Boolean, visualiser: String?, actions: TodayActions) {
     val title = taskTitle(task)
     val markLabel = stringResource(Res.string.task_mark_done, title)
+    val opensTopic = task is LessonTask
+    val rowAction = if (opensTopic) {
+        Modifier.clickable(role = Role.Button, onClickLabel = stringResource(Res.string.topic_open, title)) { actions.openTask(task) }
+    } else {
+        Modifier.toggleable(value = done, role = Role.Checkbox, onValueChange = { actions.toggleDone(task.id) })
+            .semantics { contentDescription = markLabel }
+    }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = done, role = Role.Checkbox, onValueChange = { actions.toggleDone(task.id) })
-            .semantics { contentDescription = markLabel }
+            .then(rowAction)
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(checked = done, onCheckedChange = null, modifier = Modifier.padding(horizontal = 12.dp))
+        Checkbox(
+            checked = done,
+            onCheckedChange = if (opensTopic) ({ actions.toggleDone(task.id) }) else null,
+            modifier = Modifier.semantics { if (opensTopic) contentDescription = markLabel },
+        )
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(
                 title,
@@ -308,5 +325,5 @@ private fun Message(text: String) {
 private fun TodayPreview() = AppTheme {
     val plan = PlanGenerator.generate(DsaCurriculum.curriculum, PlanOptions.of(Duration.SIX_MONTHS))
     val state = StudyState(plan = plan, start = LocalDate(2026, 12, 1), today = LocalDate(2026, 12, 4), done = setOf("course.theory"))
-    Surface { TodayScreen(state, { null }, TodayActions({}, {}, {}, {}, {}, {}, {})) }
+    Surface { TodayScreen(state, { null }, TodayActions({}, {}, {}, {}, {}, {}, {}, {})) }
 }

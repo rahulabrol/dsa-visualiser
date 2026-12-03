@@ -45,8 +45,10 @@ step and then practising them. It should work on a cheap phone, offline, in thei
       trimming, even pacing, rescheduling, with tests
 - [ ] Spaced repetition and the content parser
 - [x] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
-- [ ] Local progress storage with export/import (no account)
-- [ ] Topic page (Learn / Watch / Practise / Solve), lesson reader with inline visualisers
+- [x] Topic screen: Learn / Watch / Practise / Solve tabs, done ticks, extra practice, prerequisites
+- [x] Local progress storage (no account)
+- [ ] Export/import progress file
+- [ ] Lesson reader with inline visualisers (needs the content parser)
 - [ ] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
 - [ ] Content: Unit 0 Foundations and Unit 1 Arrays, fully authored
 - **Ship v0.2:** first full study experience

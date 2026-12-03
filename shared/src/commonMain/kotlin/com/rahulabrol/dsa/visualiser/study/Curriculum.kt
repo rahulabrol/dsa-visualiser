@@ -49,6 +49,10 @@ data class StudyUnit(
 /** The whole course, in teaching order. */
 data class Curriculum(val units: List<StudyUnit>) {
 
+    fun topic(id: String): Topic? = units.firstNotNullOfOrNull { unit -> unit.topics.firstOrNull { it.id == id } }
+
+    fun unitOf(topicId: String): StudyUnit? = units.firstOrNull { unit -> unit.topics.any { it.id == topicId } }
+
     /** Problems with the content that would make a plan wrong; empty when valid. */
     fun problems(): List<String> = buildList {
         val ids = mutableSetOf<String>()

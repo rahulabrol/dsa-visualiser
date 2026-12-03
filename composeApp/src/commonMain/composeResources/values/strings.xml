@@ -220,4 +220,28 @@
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
     <string name="date_weekday_day_month">%1$s %2$d %3$s</string>
+
+    <!-- Topic -->
+    <string name="topic_unit">Unit %1$d · %2$s</string>
+    <string name="topic_total">About %1$d min in all</string>
+    <string name="topic_before">Before this</string>
+    <string name="topic_open">Open %1$s</string>
+    <string name="step_learn">Learn</string>
+    <string name="step_watch">Watch</string>
+    <string name="step_practise">Practise</string>
+    <string name="step_solve">Solve</string>
+    <string name="step_complete">%1$s, complete</string>
+    <string name="step_learn_about">Short cards that explain one idea at a time.</string>
+    <string name="step_watch_about">See the algorithm run step by step, with its pseudocode.</string>
+    <string name="step_practise_about">Quick checks: predict the next step, pick the complexity, dry-run the code.</string>
+    <string name="step_solve_about">Coding problems with hints, an explained approach and solutions.</string>
+    <string name="lesson_coming_soon">This lesson is still being written. Mark it done once you have covered the topic from your notes or a book.</string>
+    <string name="lesson_open_visualiser">Open the visualiser</string>
+    <string name="lesson_mark_done">Mark as done</string>
+    <string name="lesson_done">Done</string>
+    <string name="problem_n">Problem %1$d</string>
+    <string name="problem_extra_minutes">Extra practice · %1$d min</string>
+    <string name="problem_extra_about">Problems marked extra practice are not in your plan. Do them if you have time.</string>
+    <string name="solve_progress">%1$d of %2$d planned problems done</string>
+
 </resources>

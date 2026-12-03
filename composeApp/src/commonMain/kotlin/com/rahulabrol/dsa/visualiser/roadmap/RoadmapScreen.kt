@@ -72,6 +72,7 @@ import visualiser.composeapp.generated.resources.roadmap_title
 import visualiser.composeapp.generated.resources.roadmap_topic_count
 import visualiser.composeapp.generated.resources.roadmap_unit_number
 import visualiser.composeapp.generated.resources.roadmap_watch
+import visualiser.composeapp.generated.resources.topic_open
 
 /**
  * The whole course as a path of units. Explorable before committing to a plan.
@@ -83,6 +84,7 @@ import visualiser.composeapp.generated.resources.roadmap_watch
 fun RoadmapScreen(
     curriculum: Curriculum,
     onWatch: (algorithmId: String) -> Unit,
+    onOpenTopic: (topicId: String) -> Unit,
     onStart: (() -> Unit)?,
     onBack: (() -> Unit)?,
 ) {
@@ -110,6 +112,7 @@ fun RoadmapScreen(
                     expanded = unit.id in expanded,
                     onToggle = { expanded = if (unit.id in expanded) expanded - unit.id else expanded + unit.id },
                     onWatch = onWatch,
+                    onOpenTopic = onOpenTopic,
                 )
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -133,6 +136,7 @@ private fun UnitNode(
     expanded: Boolean,
     onToggle: () -> Unit,
     onWatch: (String) -> Unit,
+    onOpenTopic: (String) -> Unit,
 ) {
     val title = textOf(unit.titleKey)
     val rail = MaterialTheme.colorScheme.outlineVariant
@@ -188,7 +192,7 @@ private fun UnitNode(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(Modifier.padding(vertical = 4.dp)) {
-                        unit.topics.forEach { TopicRow(it, onWatch) }
+                        unit.topics.forEach { TopicRow(it, onWatch, onOpenTopic) }
                     }
                 }
             }
@@ -197,12 +201,18 @@ private fun UnitNode(
 }
 
 @Composable
-private fun TopicRow(topic: Topic, onWatch: (String) -> Unit) {
+private fun TopicRow(topic: Topic, onWatch: (String) -> Unit, onOpenTopic: (String) -> Unit) {
+    val title = textOf(topic.titleKey)
+    val openLabel = stringResource(Res.string.topic_open, title)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 14.dp, end = 6.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClickLabel = openLabel) { onOpenTopic(topic.id) }
+            .padding(start = 14.dp, end = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(textOf(topic.titleKey), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+        Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
         TierPill(topic.tier)
         val visualiser = topic.visualiser
         if (visualiser != null) {
@@ -242,5 +252,5 @@ private fun Chevron(expanded: Boolean) {
 @Preview
 @Composable
 private fun RoadmapPreview() = AppTheme {
-    Surface { RoadmapScreen(DsaCurriculum.curriculum, onWatch = {}, onStart = {}, onBack = null) }
+    Surface { RoadmapScreen(DsaCurriculum.curriculum, onWatch = {}, onOpenTopic = {}, onStart = {}, onBack = null) }
 }

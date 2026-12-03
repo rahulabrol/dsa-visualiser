@@ -33,7 +33,11 @@ import com.rahulabrol.dsa.visualiser.study.LessonTask
 import com.rahulabrol.dsa.visualiser.study.SettingsStudyStore
 import com.rahulabrol.dsa.visualiser.study.StudyViewModel
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
+import com.rahulabrol.dsa.visualiser.study.TopicProgress
+import com.rahulabrol.dsa.visualiser.study.TopicStep
 import com.rahulabrol.dsa.visualiser.today.TodayActions
+import com.rahulabrol.dsa.visualiser.topic.TopicActions
+import com.rahulabrol.dsa.visualiser.topic.TopicScreen
 import com.rahulabrol.dsa.visualiser.today.TodayScreen
 import com.rahulabrol.dsa.visualiser.visualiser.VisualiserScreen
 
@@ -64,10 +68,14 @@ fun App() {
                 navigator.push(Screen.Setup)
             }
             val watch = { id: String -> navigator.push(Screen.Visualiser(id)) }
+            val openTopic = { id: String -> navigator.push(Screen.Topic(id)) }
             val todayActions = remember(study, navigator) {
                 TodayActions(
                     toggleDone = study::toggleDone,
                     watch = watch,
+                    openTask = { task ->
+                        if (task is LessonTask) navigator.push(Screen.Topic(task.topicId, TopicStep.of(task.lesson.kind)))
+                    },
                     replan = study::replan,
                     acceptReplan = study::acceptReplan,
                     dismissReplan = study::dismissReplan,
@@ -85,6 +93,15 @@ fun App() {
                 )
             }
 
+            val topicActions = remember(study, navigator) {
+                TopicActions(
+                    toggleDone = study::toggleDone,
+                    watch = watch,
+                    openTopic = openTopic,
+                    back = { navigator.pop() },
+                )
+            }
+
             AnimatedContent(
                 targetState = navigator.current,
                 transitionSpec = {
@@ -98,6 +115,7 @@ fun App() {
                     Screen.Roadmap -> RoadmapScreen(
                         curriculum = DsaCurriculum.curriculum,
                         onWatch = watch,
+                        onOpenTopic = openTopic,
                         onStart = if (state.plan == null) openSetup else null,
                         onBack = if (navigator.canGoBack) ({ navigator.pop() }) else null,
                     )
@@ -109,6 +127,21 @@ fun App() {
                         },
                         actions = todayActions,
                     )
+                    is Screen.Topic -> {
+                        val curriculum = DsaCurriculum.curriculum
+                        val topic = curriculum.topic(screen.topicId)
+                        val unit = curriculum.unitOf(screen.topicId)
+                        if (topic != null && unit != null) {
+                            TopicScreen(
+                                progress = TopicProgress.of(topic, state.done, state.plan?.tasks?.map { it.id }?.toSet()),
+                                unitNumber = curriculum.units.indexOf(unit) + 1,
+                                unitTitleKey = unit.titleKey,
+                                visualiser = TopicVisualisers[topic.id],
+                                initialStep = screen.step,
+                                actions = topicActions,
+                            )
+                        }
+                    }
                     is Screen.Visualiser -> {
                         val algorithm = Algorithms[screen.algorithmId] ?: BubbleSort
                         VisualiserScreen(

@@ -5,16 +5,20 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import com.rahulabrol.dsa.visualiser.study.TopicStep
 
 sealed interface Screen {
     data object Roadmap : Screen
     data object Setup : Screen
     data object Today : Screen
     data class Visualiser(val algorithmId: String) : Screen
+
+    /** @property step the tab to open on, or `null` for the first one with work left. */
+    data class Topic(val topicId: String, val step: TopicStep? = null) : Screen
 }
 
 /**
- * A small back stack. Four screens don't need a navigation library, and staying without one
+ * A small back stack. A handful of screens don't need a navigation library, and staying without one
  * keeps the APK small. Lives in a ViewModel so it survives rotation.
  */
 class Navigator(start: Screen) : ViewModel() {

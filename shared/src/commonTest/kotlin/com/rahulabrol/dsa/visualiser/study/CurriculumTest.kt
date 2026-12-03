@@ -2,6 +2,7 @@ package com.rahulabrol.dsa.visualiser.study
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CurriculumTest {
@@ -42,5 +43,15 @@ class CurriculumTest {
         assertEquals(Weekday.MONDAY, Weekday.SUNDAY.plus(1))
         assertEquals(Weekday.SATURDAY, Weekday.MONDAY.plus(-2))
         assertEquals(Weekday.WEDNESDAY, Weekday.WEDNESDAY.plus(700))
+    }
+
+    @Test
+    fun findsTopicsAndTheirUnits() {
+        val curriculum = DsaCurriculum.curriculum
+        assertEquals("topic_two_pointers", curriculum.topic("two_pointers")?.titleKey)
+        assertEquals("arrays", curriculum.unitOf("two_pointers")?.id)
+        assertEquals("bubble_sort", curriculum.topic("bubble")?.visualiser)
+        assertNull(curriculum.topic("nope"))
+        assertNull(curriculum.unitOf("nope"))
     }
 }
