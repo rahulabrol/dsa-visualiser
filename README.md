@@ -37,3 +37,15 @@ accessibility) before opening a PR.
 
 ## License
 [Apache-2.0](LICENSE)
+
+Bundled font: [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) v2.304, used for
+pseudocode. Licensed under the [SIL Open Font License 1.1](docs/licenses/JetBrainsMono-OFL.txt).
+It is subset to Latin characters and has ligatures removed, so code reads exactly as typed.
+
+Bundled font: [Inter](https://rsms.me/inter/) 4, used for all other text so the app looks the
+same on Android, iOS and the web. Licensed under the
+[SIL Open Font License 1.1](docs/licenses/Inter-OFL.txt). It is subset to Latin, punctuation,
+arrows and maths symbols, in four static weights.
+
+Icons: [Material Symbols Rounded](https://github.com/google/material-design-icons) by Google,
+Apache-2.0, stored as vector drawables in `composeResources/drawable`.

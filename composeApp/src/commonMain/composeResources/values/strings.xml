@@ -1,0 +1,331 @@
+<resources>
+    <string name="app_name">DSA Visualiser</string>
+
+    <!-- Algorithm names -->
+    <string name="algo_bubble_sort">Bubble sort</string>
+
+    <!-- Algorithm facts -->
+    <string name="info_title">Complexity</string>
+    <string name="info_best">Best %1$s</string>
+    <string name="info_average">Average %1$s</string>
+    <string name="info_worst">Worst %1$s</string>
+    <string name="info_space">Space %1$s</string>
+    <string name="info_stable">Stable</string>
+    <string name="info_not_stable">Not stable</string>
+
+    <!-- Shared step explanations (array algorithms) -->
+    <string name="step_start">Press play, or step forward to go one step at a time.</string>
+    <string name="step_compare">Compare %1$d and %2$d.</string>
+    <string name="step_swap">%1$d is bigger than %2$d, so swap them.</string>
+    <string name="step_in_place">%1$d is now in its final position.</string>
+    <string name="step_no_swaps">No swaps in this pass, so the rest is already sorted.</string>
+    <string name="step_done">Done in %1$d steps.</string>
+    <string name="step_counter">Step %1$d of %2$d</string>
+
+    <!-- Bubble sort pseudocode: must match BubbleSort.kt line for line. Indent lives in code. -->
+    <string name="bubble_sort_code_0">for i from 0 to n - 2</string>
+    <string name="bubble_sort_code_1">swapped = false</string>
+    <string name="bubble_sort_code_2">for j from 0 to n - 2 - i</string>
+    <string name="bubble_sort_code_3">if a[j] > a[j + 1]</string>
+    <string name="bubble_sort_code_4">swap a[j] and a[j + 1]; swapped = true</string>
+    <string name="bubble_sort_code_5">a[n - 1 - i] is now in place</string>
+    <string name="bubble_sort_code_6">if not swapped: stop, the rest is sorted</string>
+
+    <!-- Visualiser -->
+    <string name="pseudocode_title">Pseudocode</string>
+    <string name="pseudocode_current_line">Current line: %1$s</string>
+    <string name="legend_compare">Comparing</string>
+    <string name="legend_swap">Swapping</string>
+    <string name="legend_sorted">In final place</string>
+    <string name="legend_idle">Not sorted yet</string>
+    <string name="bars_description">Array values in order: %1$s</string>
+
+    <!-- Player -->
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_step_forward">Next step</string>
+    <string name="action_step_back">Previous step</string>
+    <string name="action_reset">Back to start</string>
+    <string name="action_end">Jump to end</string>
+    <string name="action_randomise">New random array</string>
+    <string name="speed_description">Speed %1$s. Tap to change.</string>
+    <string name="speed_option">%1$s×</string>
+    <string name="scrubber_description">Step position</string>
+
+    <!-- Curriculum: unit and topic titles (ids from DsaCurriculum) -->
+    <string name="unit_foundations">Foundations</string>
+    <string name="unit_arrays">Arrays</string>
+    <string name="unit_searching">Searching</string>
+    <string name="unit_sorting">Sorting</string>
+    <string name="unit_strings">Strings</string>
+    <string name="unit_hashing">Hashing</string>
+    <string name="unit_linked_lists">Linked lists</string>
+    <string name="unit_stacks_queues">Stacks and queues</string>
+    <string name="unit_backtracking">Recursion and backtracking</string>
+    <string name="unit_trees">Trees</string>
+    <string name="unit_heaps">Heaps</string>
+    <string name="unit_graphs">Graphs</string>
+    <string name="unit_greedy">Greedy algorithms</string>
+    <string name="unit_dp">Dynamic programming</string>
+    <string name="unit_advanced">Advanced structures</string>
+    <string name="topic_course">How to use this course</string>
+    <string name="topic_bigo">Big-O and complexity</string>
+    <string name="topic_recursion">Recursion basics</string>
+    <string name="topic_maths">Maths for DSA</string>
+    <string name="topic_array_basics">Arrays and memory</string>
+    <string name="topic_array_ops">Traverse, insert, delete</string>
+    <string name="topic_prefix_sums">Prefix sums</string>
+    <string name="topic_two_pointers">Two pointers</string>
+    <string name="topic_sliding_window">Sliding window</string>
+    <string name="topic_kadane">Kadane's algorithm</string>
+    <string name="topic_matrices">2-D arrays and matrices</string>
+    <string name="topic_difference_arrays">Difference arrays</string>
+    <string name="topic_linear_search">Linear search</string>
+    <string name="topic_binary_search">Binary search</string>
+    <string name="topic_bs_on_answer">Binary search on the answer</string>
+    <string name="topic_rotated_search">Search in a rotated array</string>
+    <string name="topic_bubble">Bubble sort</string>
+    <string name="topic_selection">Selection sort</string>
+    <string name="topic_insertion">Insertion sort</string>
+    <string name="topic_merge">Merge sort</string>
+    <string name="topic_quick">Quick sort</string>
+    <string name="topic_counting">Counting sort</string>
+    <string name="topic_string_basics">String basics</string>
+    <string name="topic_palindromes">Palindromes and reversal</string>
+    <string name="topic_frequency">Frequency counting</string>
+    <string name="topic_naive_match">Pattern matching</string>
+    <string name="topic_kmp">KMP algorithm</string>
+    <string name="topic_rabin_karp">Rabin–Karp</string>
+    <string name="topic_hash_maps">Hash maps and sets</string>
+    <string name="topic_collisions">Collisions</string>
+    <string name="topic_hash_patterns">Hashing patterns</string>
+    <string name="topic_singly">Singly linked lists</string>
+    <string name="topic_doubly">Doubly linked lists</string>
+    <string name="topic_reverse_list">Reversing a list</string>
+    <string name="topic_fast_slow">Fast and slow pointers</string>
+    <string name="topic_merge_lists">Merging lists</string>
+    <string name="topic_stack">Stacks</string>
+    <string name="topic_queue">Queues</string>
+    <string name="topic_deque">Deques</string>
+    <string name="topic_monotonic_stack">Monotonic stack</string>
+    <string name="topic_monotonic_queue">Monotonic queue</string>
+    <string name="topic_recursion_tree">Recursion trees</string>
+    <string name="topic_subsets">Subsets and permutations</string>
+    <string name="topic_n_queens">N-Queens</string>
+    <string name="topic_sudoku">Sudoku solver</string>
+    <string name="topic_binary_trees">Binary trees and traversals</string>
+    <string name="topic_bst">Binary search trees</string>
+    <string name="topic_tree_metrics">Height, diameter, LCA</string>
+    <string name="topic_avl">Balanced trees (AVL)</string>
+    <string name="topic_heap">Heaps and priority queues</string>
+    <string name="topic_top_k">Top-K problems</string>
+    <string name="topic_median_stream">Median of a stream</string>
+    <string name="topic_graph_repr">Representing graphs</string>
+    <string name="topic_bfs">Breadth-first search</string>
+    <string name="topic_dfs">Depth-first search</string>
+    <string name="topic_topo_sort">Topological sort</string>
+    <string name="topic_dijkstra">Dijkstra's algorithm</string>
+    <string name="topic_union_find">Union-find</string>
+    <string name="topic_mst">Minimum spanning trees</string>
+    <string name="topic_bellman_floyd">Bellman-Ford and Floyd</string>
+    <string name="topic_intervals">Interval problems</string>
+    <string name="topic_huffman">Huffman coding</string>
+    <string name="topic_dp_1d">1-D dynamic programming</string>
+    <string name="topic_dp_2d">2-D and grid DP</string>
+    <string name="topic_knapsack">Knapsack</string>
+    <string name="topic_lcs_edit">LCS and edit distance</string>
+    <string name="topic_dp_trees_bitmask">DP on trees and bitmasks</string>
+    <string name="topic_bits">Bit manipulation</string>
+    <string name="topic_tries">Tries</string>
+    <string name="topic_segment_tree">Segment and Fenwick trees</string>
+
+    <!-- Roadmap -->
+    <string name="roadmap_title">DSA roadmap</string>
+    <string name="roadmap_subtitle">15 units, from Big-O to dynamic programming. Learn each idea, watch it run, practise it, then solve problems.</string>
+    <string name="roadmap_unit_number">Unit %1$d</string>
+    <string name="roadmap_topic_count">%1$d topics</string>
+    <string name="roadmap_start">Start studying</string>
+    <string name="roadmap_watch">Watch</string>
+    <string name="roadmap_expand">Show topics in %1$s</string>
+    <string name="roadmap_collapse">Hide topics in %1$s</string>
+    <string name="tier_core">Core</string>
+    <string name="tier_standard">3+ months</string>
+    <string name="tier_advanced">6+ months</string>
+    <string name="tier_extra">1 year</string>
+
+    <!-- Plan setup -->
+    <string name="setup_title">Choose your plan</string>
+    <string name="setup_duration">How long do you want to study?</string>
+    <string name="duration_one_month">1 month</string>
+    <string name="duration_three_months">3 months</string>
+    <string name="duration_six_months">6 months</string>
+    <string name="duration_one_year">1 year</string>
+    <string name="duration_recommended">Recommended</string>
+    <string name="pace_minutes">About %1$d min a day</string>
+    <string name="pace_hours">About %1$s h a day</string>
+    <string name="plan_summary">%1$d topics · %2$d problems</string>
+    <string name="plan_overflow">Needs %1$d more days than this plan has</string>
+    <string name="setup_days">Which days?</string>
+    <string name="study_every_day">Every day</string>
+    <string name="study_weekdays">Weekdays only</string>
+    <string name="setup_one_month_every_day">The 1-month plan needs every day to fit the core topics. For weekdays only, choose 3 months.</string>
+    <string name="setup_start">When do you start?</string>
+    <string name="start_today">Today</string>
+    <string name="start_tomorrow">Tomorrow</string>
+    <string name="start_next_monday">Next Monday</string>
+    <string name="setup_ends">Ends on %1$s</string>
+    <string name="setup_confirm">Start my plan</string>
+    <string name="setup_keeps_progress">Work you have already finished is kept.</string>
+
+    <!-- Today -->
+    <string name="today_day_of">Day %1$d of %2$d</string>
+    <string name="today_starts_on">Your plan starts on %1$s</string>
+    <string name="today_progress">%1$d of %2$d tasks done</string>
+    <string name="today_title">Today</string>
+    <string name="today_minutes">About %1$d min</string>
+    <string name="today_rest">Rest day. Your next study day is %1$s.</string>
+    <string name="today_revision">Revision day: go back over the problems you found hard this week.</string>
+    <string name="today_catch_up">Catch-up day: finish anything you missed, or take a break.</string>
+    <string name="today_all_done">All done for today. Nice work.</string>
+    <string name="today_behind">%1$d tasks from earlier days are not done yet.</string>
+    <string name="today_replan">Re-plan from today</string>
+    <string name="today_replan_overflow">Your remaining work needs %1$d more days than the plan has.</string>
+    <string name="today_replan_trim">Drop some problems to fit</string>
+    <string name="today_replan_extend">Keep everything, finish later</string>
+    <string name="today_upcoming">Coming up</string>
+    <string name="today_upcoming_day">%1$s · %2$d tasks · %3$d min</string>
+    <string name="today_finished">You finished your plan. Keep practising with revision days or start a new plan.</string>
+    <string name="today_new_plan">New plan</string>
+    <string name="new_plan_title">Start a new plan?</string>
+    <string name="new_plan_body">Your current schedule is replaced. Work you have finished is kept.</string>
+    <string name="new_plan_confirm">Start new plan</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+
+    <!-- Tasks -->
+    <string name="task_theory">Learn: %1$s</string>
+    <string name="task_visual">Watch: %1$s</string>
+    <string name="task_practice">Practise: %1$s</string>
+    <string name="task_problem">Problem %2$d: %1$s</string>
+    <string name="task_unit_test">Unit test: %1$s</string>
+    <string name="task_minutes">%1$d min</string>
+    <string name="task_coming_soon">%1$d min · lesson coming soon</string>
+    <string name="task_mark_done">Mark %1$s as done</string>
+
+    <!-- Dates -->
+    <string name="date_day_month">%1$d %2$s</string>
+    <string-array name="months_short">
+        <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
+        <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
+    </string-array>
+    <string-array name="weekdays_short">
+        <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
+    </string-array>
+    <string name="date_weekday_day_month">%1$s %2$d %3$s</string>
+
+    <!-- Topic -->
+    <string name="topic_unit">Unit %1$d · %2$s</string>
+    <string name="topic_total">About %1$d min in all</string>
+    <string name="topic_before">Before this</string>
+    <string name="topic_open">Open %1$s</string>
+    <string name="step_learn">Learn</string>
+    <string name="step_watch">Watch</string>
+    <string name="step_practise">Practise</string>
+    <string name="step_solve">Solve</string>
+    <string name="step_complete">%1$s, complete</string>
+    <string name="step_learn_about">Short cards that explain one idea at a time.</string>
+    <string name="step_watch_about">See the algorithm run step by step, with its pseudocode.</string>
+    <string name="step_practise_about">Quick checks: predict the next step, pick the complexity, dry-run the code.</string>
+    <string name="step_solve_about">Coding problems with hints, an explained approach and solutions.</string>
+    <string name="lesson_coming_soon">This lesson is still being written. Mark it done once you have covered the topic from your notes or a book.</string>
+    <string name="lesson_open_visualiser">Open the visualiser</string>
+    <string name="lesson_mark_done">Mark as done</string>
+    <string name="lesson_done">Done</string>
+    <string name="problem_n">Problem %1$d</string>
+    <string name="problem_extra_minutes">Extra practice · %1$d min</string>
+    <string name="problem_extra_about">Problems marked extra practice are not in your plan. Do them if you have time.</string>
+    <string name="solve_progress">%1$d of %2$d planned problems done</string>
+
+
+    <!-- Lesson reader -->
+    <string name="lesson_read">Start reading</string>
+    <string name="lesson_read_again">Read again</string>
+    <string name="lesson_card_of">Card %1$d of %2$d</string>
+    <string name="lesson_previous">Previous</string>
+    <string name="lesson_next">Next</string>
+    <string name="lesson_finish">Mark done</string>
+    <string name="lesson_close">Close</string>
+    <string name="lesson_missing">This lesson is still being written.</string>
+    <string name="lesson_failed">This lesson could not be opened. Please report it so we can fix it.</string>
+    <string name="lesson_visual_unavailable">This visualiser is not available yet.</string>
+    <string name="callout_note">Note</string>
+    <string name="callout_tip">Tip</string>
+    <string name="callout_warning">Watch out</string>
+
+    <!-- Problem -->
+    <string name="problem_statement">Problem</string>
+    <string name="problem_example_n">Example %1$d</string>
+    <string name="problem_constraints">Constraints</string>
+    <string name="problem_hints">Hints</string>
+    <string name="problem_try_first">Try it on paper or in your editor first. Hints come one at a time.</string>
+    <string name="problem_show_hint">Show hint %1$d of %2$d</string>
+    <string name="problem_no_more_hints">No more hints. The approach below explains the full idea.</string>
+    <string name="problem_hint_n">Hint %1$d</string>
+    <string name="problem_approach">Approach</string>
+    <string name="problem_show_approach">Show the approach</string>
+    <string name="problem_solution">Solution</string>
+    <string name="problem_show_solution">Show the solution</string>
+    <string name="problem_time">Time %1$s</string>
+    <string name="problem_space">Space %1$s</string>
+    <string name="problem_rate">How did it go?</string>
+    <string name="problem_rate_hint">Be honest: problems you found hard come back on revision days.</string>
+    <string name="problem_rate_used_help">You used some help, so "Solved with hints" is the honest choice. Hard problems come back on revision days.</string>
+    <string name="problem_rated">Saved. This problem is marked done.</string>
+    <string name="problem_open">Open %1$s</string>
+    <string name="problem_rated_minutes">%1$s · %2$d min</string>
+    <string name="rating_solved">Solved</string>
+    <string name="rating_solved_with_hints">Solved with hints</string>
+    <string name="rating_not_solved">Couldn't solve</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="language_cpp">C++</string>
+    <string name="language_java">Java</string>
+    <string name="language_python">Python</string>
+
+    <!-- App shell -->
+    <string name="tab_today">Today</string>
+    <string name="tab_roadmap">Roadmap</string>
+    <string name="tab_progress">Progress</string>
+    <string name="percent">%1$d%</string>
+    <string name="today_empty_title">Plan your DSA journey</string>
+    <string name="today_empty_body">Pick 1, 3, 6 or 12 months and get a day-by-day plan of lessons, visualisers and problems. Everything works offline.</string>
+    <string name="today_empty_action">Choose a plan</string>
+    <string name="today_work">Today's work</string>
+    <string name="task_kind_theory">Learn</string>
+    <string name="task_kind_visual">Watch</string>
+    <string name="task_kind_practice">Practise</string>
+    <string name="task_kind_problem">Solve</string>
+    <string name="task_kind_unit_test">Unit test</string>
+    <string name="task_kind_minutes">%1$s · %2$d min</string>
+    <string name="task_kind_minutes_soon">%1$s · %2$d min · coming soon</string>
+    <string name="action_watch_named">Watch %1$s run</string>
+    <string name="roadmap_unit_meta">%1$d topics · %2$d of %3$d lessons done</string>
+    <string name="roadmap_start_title">Ready when you are</string>
+    <string name="roadmap_start_body">Browse freely. When you want a schedule, pick a plan length and the app spreads this roadmap over your days.</string>
+    <string name="topic_done">Topic complete</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Progress</string>
+    <string name="progress_scope_plan">Across your current plan</string>
+    <string name="progress_scope_course">No plan yet: these numbers cover the whole course</string>
+    <string name="progress_time">Time studied</string>
+    <string name="progress_time_value">%1$d h %2$d min</string>
+    <string name="progress_topics">Topics done</string>
+    <string name="progress_problems">Problems done</string>
+    <string name="progress_value_of">%1$d / %2$d</string>
+    <string name="progress_ratings">How your problems went</string>
+    <string name="progress_ratings_empty">Rate a problem after you try it, and your results show up here.</string>
+    <string name="progress_units">Units</string>
+    <string name="progress_unit_value">%1$d of %2$d</string>
+</resources>
