@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">DSA Visualiser</string>
+
+    <!-- Algorithm names -->
+    <string name="algo_bubble_sort">Bubble sort</string>
+
+    <!-- Algorithm facts -->
+    <string name="info_time">Time: best %1$s, average %2$s, worst %3$s</string>
+    <string name="info_space">Extra space: %1$s</string>
+    <string name="info_stable">Stable: keeps equal values in order</string>
+    <string name="info_not_stable">Not stable: may reorder equal values</string>
+
+    <!-- Shared step explanations (array algorithms) -->
+    <string name="step_start">Press play, or step forward to go one step at a time.</string>
+    <string name="step_compare">Compare %1$d and %2$d.</string>
+    <string name="step_swap">%1$d is bigger than %2$d, so swap them.</string>
+    <string name="step_in_place">%1$d is now in its final position.</string>
+    <string name="step_no_swaps">No swaps in this pass, so the rest is already sorted.</string>
+    <string name="step_done">Done in %1$d steps.</string>
+    <string name="step_counter">Step %1$d of %2$d</string>
+
+    <!-- Bubble sort pseudocode: must match BubbleSort.kt line for line. Indent lives in code. -->
+    <string name="bubble_sort_code_0">for i from 0 to n - 2</string>
+    <string name="bubble_sort_code_1">swapped = false</string>
+    <string name="bubble_sort_code_2">for j from 0 to n - 2 - i</string>
+    <string name="bubble_sort_code_3">if a[j] > a[j + 1]</string>
+    <string name="bubble_sort_code_4">swap a[j] and a[j + 1]; swapped = true</string>
+    <string name="bubble_sort_code_5">a[n - 1 - i] is now in place</string>
+    <string name="bubble_sort_code_6">if not swapped: stop, the rest is sorted</string>
+
+    <!-- Visualiser -->
+    <string name="pseudocode_title">Pseudocode</string>
+    <string name="pseudocode_current_line">Current line: %1$s</string>
+    <string name="legend_compare">Comparing</string>
+    <string name="legend_swap">Swapping</string>
+    <string name="legend_sorted">In final place</string>
+    <string name="legend_idle">Not sorted yet</string>
+    <string name="bars_description">Array values in order: %1$s</string>
+
+    <!-- Player -->
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_step_forward">Next step</string>
+    <string name="action_step_back">Previous step</string>
+    <string name="action_reset">Back to start</string>
+    <string name="action_end">Jump to end</string>
+    <string name="action_randomise">New random array</string>
+    <string name="speed_description">Speed %1$s. Tap to change.</string>
+    <string name="speed_option">%1$s×</string>
+    <string name="scrubber_description">Step position</string>
+</resources>

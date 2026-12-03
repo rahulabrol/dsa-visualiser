@@ -9,9 +9,9 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 |---|---|
 | Stack | Kotlin 2.3, Compose Multiplatform 1.10, AGP 8.11, Ktor 3.3. Modern and fine. |
 | Targets | Android (minSdk 24), iOS (arm64 + sim), Web (Wasm + JS), Ktor server |
-| Features | None yet. Still the template demo (`Greeting`, "Click me!") |
-| Tests | Template placeholders only |
-| Git / CI / license | None yet |
+| Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps, gliding code highlight), running bubble sort |
+| Tests | Trace engine + reusable sorting contract (empty, duplicates, random, replay, step cap) |
+| Git / CI / license | GitHub, Apache-2.0, CI on PRs, release workflow on `v*` tags |
 | Release | `isMinifyEnabled = false`, no signing config, versionCode 1 |
 | Package | Renamed to `com.rahulabrol.dsa.visualiser` |
 
@@ -28,15 +28,15 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [x] CLAUDE.md rules, README
 - [ ] CONTRIBUTING.md
 - [x] Package name fixed (`visualiser`)
-- [ ] GitHub Actions: run tests and build a debug APK on every PR. On a `v*` tag, build a signed
+- [x] GitHub Actions: run tests and build a debug APK on every PR. On a `v*` tag, build a signed
       release APK, attach it to the GitHub Release, and deploy the Wasm build to GitHub Pages
 - [x] Turn on R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) for release
 
 ### Phase 1: Engine and first visualiser (MVP)
-- [ ] `shared/core`: `Step` model, `Algorithm` interface, metadata (complexity, pseudocode)
-- [ ] Step player in `composeApp`: play/pause, step forward/back, speed, scrubber
-- [ ] Array bar renderer and pseudocode panel that highlights the current line
-- [ ] Sorting: bubble, selection, insertion, merge, quick, heap, counting
+- [x] `shared/core`: `Step` model, `Algorithm` interface, metadata (complexity, pseudocode)
+- [x] Step player in `composeApp`: play/pause, step forward/back, speed, scrubber
+- [x] Array bar renderer and pseudocode panel that highlights the current line
+- [ ] Sorting: ~~bubble~~ (done), selection, insertion, merge, quick, heap, counting
 - [ ] Custom input (type an array or randomise) with size limits
 - [ ] Home screen: topic list → algorithm → visualiser
 - **Ship v0.1:** APK on GitHub Releases plus a web link

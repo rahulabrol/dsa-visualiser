@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Visualiser</title>
+    <title>DSA Visualiser</title>
     <link type="text/css" rel="stylesheet" href="styles.css">
 </head>
 <body style="text-align: center; align-content: center">
@@ -16,5 +16,14 @@
     </circle>
 </svg>
 <script type="application/javascript" src="composeApp.js"></script>
+<script>
+    // Give the Compose canvas keyboard focus once it exists, so shortcuts (Space, arrows,
+    // Home/End) work straight away instead of only after the first click.
+    (function focusCanvas(triesLeft) {
+        const canvas = document.body.shadowRoot && document.body.shadowRoot.querySelector('canvas');
+        if (canvas) canvas.focus();
+        else if (triesLeft > 0) setTimeout(() => focusCanvas(triesLeft - 1), 100);
+    })(300);
+</script>
 </body>
 </html>
