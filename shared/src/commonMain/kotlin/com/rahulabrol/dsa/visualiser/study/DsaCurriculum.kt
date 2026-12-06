@@ -66,7 +66,7 @@ object DsaCurriculum {
                 topic("bubble", CORE, visualiser = "bubble_sort"), topic("selection", CORE, visualiser = "selection_sort"),
                 topic("insertion", CORE, visualiser = "insertion_sort"),
                 topic("merge", CORE, "recursion", visualiser = "merge_sort"),
-                topic("quick", CORE, "recursion", visualiser = "quick_sort"), topic("counting", STANDARD),
+                topic("quick", CORE, "recursion", visualiser = "quick_sort"), topic("counting", STANDARD, visualiser = "counting_sort"),
             ),
             unit(
                 "strings",

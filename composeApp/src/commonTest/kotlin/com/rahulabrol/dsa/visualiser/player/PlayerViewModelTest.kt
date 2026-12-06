@@ -1,6 +1,7 @@
 package com.rahulabrol.dsa.visualiser.player
 
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
+import com.rahulabrol.dsa.visualiser.algorithms.sorting.CountingSort
 import com.rahulabrol.dsa.visualiser.core.ArrayInput
 import kotlin.random.Random
 import kotlin.test.Test
@@ -103,5 +104,16 @@ class PlayerViewModelTest {
         vm.setInput(listOf(1, 5000))
         assertEquals(before, vm.state.value)
         assertTrue(vm.parseInput("1, x") is ArrayInput.Result.Invalid)
+    }
+
+    @Test
+    fun randomInputStaysInTheAlgorithmsRange() {
+        val vm = PlayerViewModel(CountingSort, Random(3))
+        repeat(20) {
+            vm.randomise()
+            assertTrue(vm.state.value.trace.initial.values.all { it in 0..9 })
+        }
+        assertTrue(vm.state.value.hasCounts)
+        assertTrue(vm.parseInput("3, 12") is ArrayInput.Result.Invalid)
     }
 }

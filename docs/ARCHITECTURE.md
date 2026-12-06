@@ -48,7 +48,9 @@ directions. Traces are capped at `MAX_STEPS` and inputs at `ArrayLimits.MAX_SIZE
 can freeze the UI.
 
 Array algorithms use `ArrayAction`s: `Compare`, `Swap`, `Move` (take one element out and insert
-it elsewhere, as a merge does), `Set`, `Point` (move pointers only) and `MarkSorted`. Elements
+it elsewhere, as a merge does), `Set`, `Point` (move pointers only) and `MarkSorted`; counting sort adds a helper `counts` array
+(`ShowCounts`, `Count`, `Place`), drawn as a row of boxes under the bars. `AlgorithmInfo.values`
+narrows the allowed input values (counting sort takes 0–9); random and typed input respect it. Elements
 keep an id as they travel, so the UI animates the same block to its new place. Mark an index
 sorted only when it is in its final position (insertion sort marks nothing until the end).
 Every sorting algorithm subclasses `SortingContract`, which also checks stability when

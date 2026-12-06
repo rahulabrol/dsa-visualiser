@@ -41,6 +41,7 @@ object Timing {
  * @property swapping indices whose elements travel with the lift–slide–settle motion.
  * @property lifted for a move, the index (after the move) of the one element that lifts out of the
  *   row; `null` for a swap, where the element moving right lifts.
+ * @property bucket the helper-array box this step reads or changes (counting sort).
  */
 data class Highlight(
     val comparing: Set<Int> = emptySet(),
@@ -48,6 +49,7 @@ data class Highlight(
     val changed: Set<Int> = emptySet(),
     val justSorted: Set<Int> = emptySet(),
     val lifted: Int? = null,
+    val bucket: Int? = null,
 ) {
     companion object {
         val None = Highlight()
@@ -56,6 +58,8 @@ data class Highlight(
             is ArrayAction.Compare -> Highlight(comparing = setOf(action.i, action.j))
             is ArrayAction.Swap -> Highlight(swapping = setOf(action.i, action.j))
             is ArrayAction.Move -> Highlight(swapping = setOf(action.to), lifted = action.to)
+            is ArrayAction.Count -> Highlight(comparing = setOf(action.index), bucket = action.bucket)
+            is ArrayAction.Place -> Highlight(swapping = setOf(action.to), lifted = action.to, bucket = action.bucket)
             is ArrayAction.Set -> Highlight(changed = setOf(action.index))
             is ArrayAction.MarkSorted -> Highlight(justSorted = action.indices)
             else -> None

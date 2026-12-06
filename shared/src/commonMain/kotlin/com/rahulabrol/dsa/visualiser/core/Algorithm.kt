@@ -15,6 +15,7 @@ data class Complexity(val best: String, val average: String, val worst: String)
  * @property pseudocode one entry per pseudocode line. [Step.line] indexes into this list, so it
  *   must match the implementation line for line.
  * @property stable whether equal elements keep their order; `null` where it does not apply.
+ * @property values the values an input may hold (counting sort needs a small range).
  */
 data class AlgorithmInfo(
     val id: String,
@@ -24,6 +25,7 @@ data class AlgorithmInfo(
     val space: String,
     val stable: Boolean?,
     val pseudocode: List<CodeLine>,
+    val values: IntRange = ArrayLimits.VALUES,
 )
 
 /**

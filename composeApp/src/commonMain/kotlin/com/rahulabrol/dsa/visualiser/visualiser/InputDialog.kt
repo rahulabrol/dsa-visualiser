@@ -47,11 +47,13 @@ import visualiser.composeapp.generated.resources.input_title
  * algorithm accepts.
  *
  * @param initial the current array, so you can tweak it instead of starting over.
+ * @param values the values the algorithm accepts, for the help text.
  * @param parse reads the text with the algorithm's rules.
  */
 @Composable
 fun InputDialog(
     initial: List<Int>,
+    values: IntRange,
     parse: (String) -> ArrayInput.Result,
     onRun: (List<Int>) -> Unit,
     onDismiss: () -> Unit,
@@ -74,7 +76,7 @@ fun InputDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    stringResource(Res.string.input_help, ArrayLimits.MAX_SIZE, ArrayLimits.MIN_VALUE, ArrayLimits.MAX_VALUE),
+                    stringResource(Res.string.input_help, ArrayLimits.MAX_SIZE, values.first, values.last),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -115,5 +117,5 @@ private fun errorText(error: InputError): String = when (error) {
 @Preview
 @Composable
 private fun InputDialogPreview() = AppTheme {
-    InputDialog(listOf(5, 1, 4, 2), { ArrayInput.parse(it) }, onRun = {}, onDismiss = {})
+    InputDialog(listOf(5, 1, 4, 2), ArrayLimits.VALUES, { ArrayInput.parse(it) }, onRun = {}, onDismiss = {})
 }

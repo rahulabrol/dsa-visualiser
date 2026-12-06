@@ -38,5 +38,7 @@ class PlaybackTest {
         assertEquals(setOf(5, 6), Highlight.of(step(ArrayAction.MarkSorted(setOf(5, 6)))).justSorted)
         assertEquals(Highlight(swapping = setOf(1), lifted = 1), Highlight.of(step(ArrayAction.Move(3, 1))))
         assertEquals(Highlight.None, Highlight.of(step(ArrayAction.Point(mapOf("i" to 0)))))
+        assertEquals(Highlight(comparing = setOf(2), bucket = 7), Highlight.of(step(ArrayAction.Count(2, 7))))
+        assertEquals(Highlight(swapping = setOf(0), lifted = 0, bucket = 3), Highlight.of(step(ArrayAction.Place(4, 0, 3))))
     }
 }

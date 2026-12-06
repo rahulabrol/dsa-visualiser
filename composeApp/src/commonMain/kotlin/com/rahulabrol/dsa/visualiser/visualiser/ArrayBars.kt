@@ -47,6 +47,9 @@ import kotlin.math.min
 private const val LIFT_DP = 30f
 private const val RAISE_DP = 8f
 
+/** Height of the helper-array row (counting sort's `count`) under the pointers. */
+val CountsRowHeight = 62.dp
+
 /** How an element is drawn. Every role other than idle also has a non-colour cue. */
 enum class BarRole { IDLE, COMPARE, SWAP, CHANGED, SORTED }
 
@@ -172,6 +175,7 @@ fun ArrayBars(
     animationMs: Int,
     description: String,
     modifier: Modifier = Modifier,
+    reserveCounts: Boolean = array.counts != null,
 ) {
     val palette = LocalVisualPalette.current
     val code = codeFontFamily()
@@ -209,12 +213,12 @@ fun ArrayBars(
         // A new array of another length (typed input) arrives one frame before the effect above
         // resets the animation; draw it as it is so per-element arrays always match its size.
         if (target.size != to.size) {
-            drawStage(target, FloatArray(target.size), array, highlight, 1f, palette, textMeasurer, code)
+            drawStage(target, FloatArray(target.size), array, highlight, 1f, palette, textMeasurer, code, reserveCounts)
             return@Canvas
         }
         val lift = FloatArray(to.size)
         val frame = if (to.size == from.size) interpolate(from, to, t, swapping, lift, liftedId) else to
-        drawStage(frame, lift, array, highlight, t, palette, textMeasurer, code)
+        drawStage(frame, lift, array, highlight, t, palette, textMeasurer, code, reserveCounts)
     }
 }
 
@@ -227,16 +231,19 @@ private fun DrawScope.drawStage(
     palette: VisualPalette,
     textMeasurer: TextMeasurer,
     code: FontFamily,
+    reserveCounts: Boolean,
 ) {
     val n = frame.size
     if (n == 0) return
 
-    // Vertical bands, top to bottom: lift room, blocks, baseline, index row, pointer row.
+    // Vertical bands, top to bottom: lift room, blocks, baseline, index row, pointer row, and the
+    // helper array's row when the algorithm has one.
     val liftHeight = LIFT_DP.dp.toPx()
     val raiseHeight = RAISE_DP.dp.toPx()
     val indexRow = 20.dp.toPx()
     val pointerRow = 34.dp.toPx()
-    val baseline = size.height - indexRow - pointerRow
+    val countsRow = if (reserveCounts) CountsRowHeight.toPx() else 0f
+    val baseline = size.height - indexRow - pointerRow - countsRow
     val maxBlock = (baseline - liftHeight - raiseHeight - 20.dp.toPx()).coerceAtLeast(1f)
 
     // Horizontal: slots are capped so a wide screen shows a calm, centred row, not giant slabs.
@@ -250,7 +257,8 @@ private fun DrawScope.drawStage(
     val valuesAbove = !valuesInside && slotWidth >= 18.dp.toPx()
     val showIndices = slotWidth >= 16.dp.toPx()
     val showPointerNames = slotWidth >= 26.dp.toPx()
-    val minBlock = if (valuesInside) 30.dp.toPx() else 4.dp.toPx()
+    // Tall enough for the value at the top and the sorted tick at the bottom without overlap.
+    val minBlock = if (valuesInside) 46.dp.toPx() else 4.dp.toPx()
     val maxValue = max(1, array.values.maxOrNull() ?: 1).toFloat()
     val valueStyle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     val indexStyle = TextStyle(fontSize = 12.sp, color = palette.label, fontFamily = code)
@@ -310,6 +318,55 @@ private fun DrawScope.drawStage(
             val layout = textMeasurer.measure(name, pointerStyle.copy(color = color))
             drawText(layout, topLeft = Offset(x - layout.size.width / 2f, caretTop + s * 1.3f + 2.dp.toPx()))
         }
+    }
+
+    array.counts?.let { counts -> drawCounts(counts, highlight, size.height - countsRow, palette, textMeasurer, code) }
+}
+
+/**
+ * The helper array as a row of boxes: its name, each count inside a box, and the box's index
+ * (the value it counts) underneath. The box the current step touches is filled, like the bar it
+ * belongs to.
+ */
+private fun DrawScope.drawCounts(
+    counts: List<Int>,
+    highlight: Highlight,
+    top: Float,
+    palette: VisualPalette,
+    textMeasurer: TextMeasurer,
+    code: FontFamily,
+) {
+    val nameStyle = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = palette.pointer, fontFamily = code)
+    val indexStyle = TextStyle(fontSize = 11.sp, color = palette.label, fontFamily = code)
+    val name = textMeasurer.measure("count", nameStyle)
+    val gap = 3.dp.toPx()
+    val cell = min((size.width - name.size.width - 8.dp.toPx()) / counts.size, 38.dp.toPx())
+    val boxHeight = 26.dp.toPx()
+    val boxTop = top + 10.dp.toPx()
+    val rowWidth = name.size.width + 8.dp.toPx() + cell * counts.size
+    val left0 = (size.width - rowWidth) / 2
+    drawText(name, topLeft = Offset(left0, boxTop + (boxHeight - name.size.height) / 2))
+    val boxesLeft = left0 + name.size.width + 8.dp.toPx()
+    val corner = CornerRadius(6.dp.toPx())
+    counts.forEachIndexed { v, count ->
+        val left = boxesLeft + cell * v + gap / 2
+        val width = cell - gap
+        val active = v == highlight.bucket
+        val fill = when {
+            !active -> palette.idle.copy(alpha = if (count > 0) 1f else 0.45f)
+            highlight.comparing.isNotEmpty() -> palette.compare
+            else -> palette.swap
+        }
+        val text = when {
+            !active -> palette.onIdle
+            highlight.comparing.isNotEmpty() -> palette.onCompare
+            else -> palette.onSwap
+        }
+        drawRoundRect(fill, Offset(left, boxTop), Size(width, boxHeight), corner)
+        val value = textMeasurer.measure(count.toString(), TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = text))
+        drawText(value, topLeft = Offset(left + (width - value.size.width) / 2, boxTop + (boxHeight - value.size.height) / 2))
+        val index = textMeasurer.measure(v.toString(), indexStyle)
+        drawText(index, topLeft = Offset(left + (width - index.size.width) / 2, boxTop + boxHeight + 2.dp.toPx()))
     }
 }
 
