@@ -1,6 +1,6 @@
 # Architecture
 
-How the DSA Visualiser is built, and the rules that keep it that way. Read this before adding
+How Visualiser is built, and the rules that keep it that way. Read this before adding
 a screen, an algorithm, a lesson or a dependency. `CLAUDE.md` has the product rules (free,
 offline-first, cheap devices, accessible); this file explains how the code follows them.
 
