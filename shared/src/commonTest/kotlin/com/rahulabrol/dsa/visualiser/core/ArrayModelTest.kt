@@ -23,6 +23,22 @@ class ArrayModelTest {
     }
 
     @Test
+    fun moveShiftsTheElementsInBetween() {
+        val state = ArrayState(listOf(1, 4, 6, 2))
+        val after = ArrayAction.Move(3, 1).applyTo(state)
+        assertEquals(listOf(1, 2, 4, 6), after.values)
+        assertEquals(listOf(0, 3, 1, 2), after.ids)
+        val back = ArrayAction.Move(1, 3).applyTo(after)
+        assertEquals(state, back)
+    }
+
+    @Test
+    fun pointOnlyMovesPointers() {
+        val after = ArrayAction.Point(mapOf("min" to 2)).applyTo(start)
+        assertEquals(start.copy(pointers = mapOf("min" to 2)), after)
+    }
+
+    @Test
     fun compareChangesNothing() = assertEquals(start, ArrayAction.Compare(0, 2).applyTo(start))
 
     @Test

@@ -1,6 +1,6 @@
 package com.rahulabrol.dsa.visualiser.visualiser
 
-import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
+import com.rahulabrol.dsa.visualiser.algorithms.AlgorithmCatalog
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import kotlin.random.Random
@@ -12,7 +12,7 @@ import visualiser.composeapp.generated.resources.allStringResources
 /** `shared` refers to strings by name; every name it can emit must exist, or users see raw keys. */
 class StringKeysTest {
 
-    private val algorithms = listOf(BubbleSort)
+    private val algorithms = AlgorithmCatalog.all
 
     @Test
     fun metadataKeysExist() = algorithms.forEach { algorithm ->
