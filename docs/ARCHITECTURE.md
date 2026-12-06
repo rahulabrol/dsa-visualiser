@@ -47,6 +47,13 @@ it belongs to. `Trace` keeps a snapshot every 32 steps, so `stateAt(i)` is cheap
 directions. Traces are capped at `MAX_STEPS` and inputs at `ArrayLimits.MAX_SIZE`, so no input
 can freeze the UI.
 
+Array algorithms use `ArrayAction`s: `Compare`, `Swap`, `Move` (take one element out and insert
+it elsewhere, as a merge does), `Set`, `Point` (move pointers only) and `MarkSorted`. Elements
+keep an id as they travel, so the UI animates the same block to its new place. Mark an index
+sorted only when it is in its final position (insertion sort marks nothing until the end).
+Every sorting algorithm subclasses `SortingContract`, which also checks stability when
+`AlgorithmInfo.stable` is true.
+
 `AlgorithmCatalog` lists every visualiser by id. Curriculum topics (`Topic.visualiser`) and
 lesson `::visual` blocks refer to these ids, and tests check that they exist.
 

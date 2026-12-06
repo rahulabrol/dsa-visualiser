@@ -1,7 +1,7 @@
 # Roadmap: DSA Visualiser
 
 **Goal:** a free app that anyone, anywhere, can use to learn DSA by watching algorithms run step by
-step and then practising them. It should work on a cheap phone, offline, in their own language.
+step and then practising them. It should work on a cheap phone, offline, for free.
 
 ## Where we are (review, Dec 2026)
 
@@ -9,7 +9,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 |---|---|
 | Stack | Kotlin 2.3, Compose Multiplatform 1.10, AGP 8.11, Ktor 3.3. Modern and fine. |
 | Targets | Android (minSdk 24), iOS (arm64 + sim), Web (Wasm + JS), Ktor server |
-| Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps, gliding code highlight), running bubble sort |
+| Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps and moves, gliding code highlight); bubble, selection, insertion, merge and quick sort |
 | Tests | Trace engine + reusable sorting contract (empty, duplicates, random, replay, step cap) |
 | Git / CI / license | GitHub, Apache-2.0, CI on PRs, release workflow on `v*` tags |
 | Release | `isMinifyEnabled = false`, no signing config, versionCode 1 |
@@ -36,8 +36,9 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [x] `shared/core`: `Step` model, `Algorithm` interface, metadata (complexity, pseudocode)
 - [x] Step player in `composeApp`: play/pause, step forward/back, speed, scrubber
 - [x] Array bar renderer and pseudocode panel that highlights the current line
-- [ ] Sorting: ~~bubble~~ (done), selection, insertion, merge, quick, counting
-- [ ] Custom input (type an array or randomise) with size limits
+- [x] Sorting: bubble, selection, insertion, merge, quick
+- [ ] Counting sort (needs a counts-array view)
+- [x] Custom input (type an array or randomise) with size limits
 - **Ship v0.1:** APK on GitHub Releases plus a web link
 
 ### Phase 2: Study path (see [STUDY_PLAN.md](STUDY_PLAN.md))
@@ -69,7 +70,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [ ] Unit tests and revision weeks across all units
 
 ### Phase 5: Reach and scale
-- [ ] Translations (Hindi, Spanish, Portuguese, Bengali, Indonesian, Arabic, ...) via community
+- English only (decided Dec 2026); no translations planned
 - [ ] Accessibility pass: TalkBack/VoiceOver narration of each step, colour-blind palette
 - [ ] PWA (installable and offline) for the web build
 - [ ] Distribution: Play Store, F-Droid, App Store

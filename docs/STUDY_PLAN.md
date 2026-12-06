@@ -153,7 +153,7 @@ Running arbitrary code on a cheap phone, offline, isn't realistic for v1. So:
 | Lesson reader | Swipeable cards, inline visualisers, "mark as done" |
 | Problem | Statement, examples, hints (revealed one by one), approach, solution with language tabs, self-rating |
 | Progress | Units done, problems by difficulty and pattern, time studied, revision due |
-| Settings | Change plan, language, theme, solution language, reset progress, export/import progress file |
+| Settings | Change plan, theme, solution language, reset progress, export/import progress file |
 
 ## 7. Technical decisions
 
@@ -192,6 +192,8 @@ Running arbitrary code on a cheap phone, offline, isn't realistic for v1. So:
    placements). Kotlin can be added later if learners ask.
 2. **Daily-time question:** should plan setup also ask "how much time per day?" (more accurate),
    or keep the four fixed presets (simpler)? Recommendation: presets now, "Custom" later.
-3. **Course language at launch:** English only first, with Hindi as the first translation?
+3. ~~**Course language**~~ **Decided:** English only. No translations are planned. Text
+   still lives in string resources and lesson files (CLAUDE.md rule), so this stays cheap to
+   revisit.
 4. **Certificates / sharing a finished plan:** nice motivation, but needs care to stay free
    and offline. Recommendation: later, as a locally generated image.

@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +47,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
 import com.rahulabrol.dsa.visualiser.core.AlgorithmInfo
+import com.rahulabrol.dsa.visualiser.core.ArrayInput
 import com.rahulabrol.dsa.visualiser.player.PlayerActions
 import com.rahulabrol.dsa.visualiser.player.PlayerControls
+import com.rahulabrol.dsa.visualiser.player.EditInputButton
 import com.rahulabrol.dsa.visualiser.player.RandomiseButton
 import com.rahulabrol.dsa.visualiser.player.Speed
 import com.rahulabrol.dsa.visualiser.player.PlayerUiState
@@ -90,16 +94,44 @@ fun VisualiserScreen(viewModel: PlayerViewModel, onBack: (() -> Unit)? = null) {
             seek = viewModel::seek,
             setSpeed = viewModel::setSpeed,
             randomise = viewModel::randomise,
+            setInput = viewModel::setInput,
         )
     }
-    VisualiserContent(viewModel.algorithm.info, state, actions, onBack)
+    VisualiserContent(viewModel.algorithm.info, state, actions, onBack, parseInput = viewModel::parseInput)
 }
 
-/** Stateless screen: draws one [PlayerUiState] and reports user actions. */
+/**
+ * Stateless screen: draws one [PlayerUiState] and reports user actions.
+ *
+ * @param parseInput reads a typed array with the algorithm's rules.
+ */
 @Composable
-fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: PlayerActions, onBack: (() -> Unit)? = null) {
+fun VisualiserContent(
+    info: AlgorithmInfo,
+    state: PlayerUiState,
+    actions: PlayerActions,
+    onBack: (() -> Unit)? = null,
+    parseInput: (String) -> ArrayInput.Result = { ArrayInput.parse(it) },
+) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    var editing by remember { mutableStateOf(false) }
+    fun closeEditor() {
+        editing = false
+        // Give keyboard shortcuts back to the player (the dialog had focus).
+        runCatching { focus.requestFocus() }
+    }
+    if (editing) {
+        InputDialog(
+            initial = state.trace.initial.values,
+            parse = parseInput,
+            onRun = { values ->
+                actions.setInput(values)
+                closeEditor()
+            },
+            onDismiss = ::closeEditor,
+        )
+    }
 
     BoxWithConstraints(
         Modifier
@@ -112,7 +144,10 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
         AppScaffold(
             title = textOf(info.nameKey),
             onBack = onBack,
-            actions = { RandomiseButton(actions.randomise) },
+            actions = {
+                EditInputButton { editing = true }
+                RandomiseButton(actions.randomise)
+            },
             // Phones: the player is pinned to the bottom so it is always within thumb reach.
             bottomBar = { if (!wide) ControlsBar(state, actions) },
         ) { padding ->

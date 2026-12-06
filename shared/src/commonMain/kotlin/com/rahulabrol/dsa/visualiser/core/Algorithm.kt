@@ -33,6 +33,11 @@ data class AlgorithmInfo(
 data class CodeLine(val key: String, val indent: Int = 0)
 
 sealed interface InputError {
+    /** Nothing was typed. */
+    data object Empty : InputError
+
+    /** [token] is not a whole number. */
+    data class NotANumber(val token: String) : InputError
     data class TooLarge(val max: Int) : InputError
     data class ValueOutOfRange(val min: Int, val max: Int) : InputError
 }

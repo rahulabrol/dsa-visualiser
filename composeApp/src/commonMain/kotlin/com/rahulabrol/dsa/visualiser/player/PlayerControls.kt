@@ -27,6 +27,8 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
+import visualiser.composeapp.generated.resources.action_edit_input
+import visualiser.composeapp.generated.resources.ic_edit
 import visualiser.composeapp.generated.resources.ic_first_page
 import visualiser.composeapp.generated.resources.ic_last_page
 import visualiser.composeapp.generated.resources.ic_pause_fill1
@@ -56,6 +58,7 @@ data class PlayerActions(
     val seek: (Int) -> Unit = {},
     val setSpeed: (Speed) -> Unit = {},
     val randomise: () -> Unit = {},
+    val setInput: (List<Int>) -> Unit = {},
 )
 
 @Composable
@@ -120,6 +123,12 @@ private fun SpeedButton(speed: Speed, onSelect: (Speed) -> Unit) {
 @Composable
 fun RandomiseButton(onClick: () -> Unit) {
     ControlButton(Res.string.action_randomise, Res.drawable.ic_shuffle, onClick)
+}
+
+/** Opens the box for typing your own array. Lives in the screen header. */
+@Composable
+fun EditInputButton(onClick: () -> Unit) {
+    ControlButton(Res.string.action_edit_input, Res.drawable.ic_edit, onClick)
 }
 
 @Composable

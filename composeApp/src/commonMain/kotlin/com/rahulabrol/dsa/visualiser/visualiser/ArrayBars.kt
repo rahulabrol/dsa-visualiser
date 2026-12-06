@@ -111,16 +111,25 @@ private fun frameOf(array: ArrayState, highlight: Highlight, palette: VisualPale
 }
 
 /**
- * The frame at progress [t] of the move from [a] to [b]. [swapping] elements follow the
- * lift–slide–settle path; [liftOf] reports how high each one is lifted (for draw order).
+ * The frame at progress [t] of the move from [a] to [b]. When [swapping], moving elements follow
+ * the lift–slide–settle path and one of them lifts: element [liftedId] if given, otherwise the one
+ * moving right. [liftOf] reports how high each one is lifted (for draw order).
  */
-private fun interpolate(a: Frame, b: Frame, t: Float, swapping: Boolean, liftOf: FloatArray? = null): Frame {
+private fun interpolate(
+    a: Frame,
+    b: Frame,
+    t: Float,
+    swapping: Boolean,
+    liftOf: FloatArray? = null,
+    liftedId: Int? = null,
+): Frame {
     val e = Motion.ease(t)
     val c = Motion.color(t)
     val slot = FloatArray(b.size) { id ->
         val moving = a.slot[id] != b.slot[id]
         val p = if (swapping && moving) Motion.slide(t) else e
-        if (liftOf != null) liftOf[id] = if (swapping && b.slot[id] > a.slot[id]) Motion.lift(t) else 0f
+        val lifts = if (liftedId != null) id == liftedId else b.slot[id] > a.slot[id]
+        if (liftOf != null) liftOf[id] = if (swapping && moving && lifts) Motion.lift(t) else 0f
         lerp(a.slot[id], b.slot[id], p)
     }
     val names = a.pointers.keys + b.pointers.keys
@@ -172,6 +181,7 @@ fun ArrayBars(
     var from by remember { mutableStateOf(target) }
     var to by remember { mutableStateOf(target) }
     var swapping by remember { mutableStateOf(false) }
+    var liftedId by remember { mutableStateOf<Int?>(null) }
     val progress = remember { Animatable(1f) }
 
     LaunchedEffect(target) {
@@ -184,19 +194,26 @@ fun ArrayBars(
         // Start from wherever things are right now, even mid-animation: a block caught mid-lift
         // keeps its height and settles from there.
         val lift = FloatArray(to.size)
-        val now = interpolate(from, to, progress.value, swapping, lift)
+        val now = interpolate(from, to, progress.value, swapping, lift, liftedId)
         for (id in 0 until now.size) now.raise[id] += lift[id] * LIFT_DP / RAISE_DP
         from = now
         to = target
         swapping = highlight.swapping.isNotEmpty()
+        liftedId = highlight.lifted?.let { array.ids.getOrNull(it) }
         progress.snapTo(0f)
         progress.animateTo(1f, tween(durationMillis = animationMs, easing = LinearEasing))
     }
 
     Canvas(modifier.semantics { contentDescription = description }) {
         val t = progress.value
+        // A new array of another length (typed input) arrives one frame before the effect above
+        // resets the animation; draw it as it is so per-element arrays always match its size.
+        if (target.size != to.size) {
+            drawStage(target, FloatArray(target.size), array, highlight, 1f, palette, textMeasurer, code)
+            return@Canvas
+        }
         val lift = FloatArray(to.size)
-        val frame = if (to.size == from.size) interpolate(from, to, t, swapping, lift) else to
+        val frame = if (to.size == from.size) interpolate(from, to, t, swapping, lift, liftedId) else to
         drawStage(frame, lift, array, highlight, t, palette, textMeasurer, code)
     }
 }
@@ -280,9 +297,11 @@ private fun DrawScope.drawStage(
     }
 
     // Pointers: a caret and the variable name from the pseudocode, gliding under the elements.
+    // Pointers at the same place share one caret and label ("i,j"), so names never overprint.
     val caretTop = baseline + indexRow + 2.dp.toPx()
-    frame.pointers.forEach { (name, slot) ->
-        val alpha = frame.pointerAlpha[name] ?: 1f
+    groupPointers(frame.pointers).forEach { (names, slot) ->
+        val name = names.joinToString(",")
+        val alpha = names.maxOf { frame.pointerAlpha[it] ?: 1f }
         val color = palette.pointer.copy(alpha = alpha)
         val x = centerOf(slot)
         val s = 4.5.dp.toPx()
@@ -292,6 +311,19 @@ private fun DrawScope.drawStage(
             drawText(layout, topLeft = Offset(x - layout.size.width / 2f, caretTop + s * 1.3f + 2.dp.toPx()))
         }
     }
+}
+
+/**
+ * Pointers within a third of a slot of each other, merged into one label at their mean position.
+ * Keeps the algorithm's order of names, so the label reads the same every time.
+ */
+internal fun groupPointers(pointers: Map<String, Float>): List<Pair<List<String>, Float>> {
+    val groups = mutableListOf<MutableList<Pair<String, Float>>>()
+    for ((name, slot) in pointers) {
+        val group = groups.firstOrNull { g -> g.any { kotlin.math.abs(it.second - slot) < 0.34f } }
+        if (group != null) group += name to slot else groups += mutableListOf(name to slot)
+    }
+    return groups.map { g -> g.map { it.first } to g.sumOf { it.second.toDouble() }.toFloat() / g.size }
 }
 
 private fun DrawScope.drawTick(cx: Float, cy: Float, size: Float, color: Color) {

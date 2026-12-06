@@ -35,12 +35,19 @@ object Timing {
         min(intervalMs(speed) * MOTION_SHARE, MAX_STEP_ANIMATION_MS.toFloat()).roundToInt()
 }
 
-/** What the current step points at, by index. Drives colours, markers and arrows. */
+/**
+ * What the current step points at, by index. Drives colours, markers and arrows.
+ *
+ * @property swapping indices whose elements travel with the lift–slide–settle motion.
+ * @property lifted for a move, the index (after the move) of the one element that lifts out of the
+ *   row; `null` for a swap, where the element moving right lifts.
+ */
 data class Highlight(
     val comparing: Set<Int> = emptySet(),
     val swapping: Set<Int> = emptySet(),
     val changed: Set<Int> = emptySet(),
     val justSorted: Set<Int> = emptySet(),
+    val lifted: Int? = null,
 ) {
     companion object {
         val None = Highlight()
@@ -48,6 +55,7 @@ data class Highlight(
         fun of(step: Step<ArrayState>?): Highlight = when (val action = step?.action) {
             is ArrayAction.Compare -> Highlight(comparing = setOf(action.i, action.j))
             is ArrayAction.Swap -> Highlight(swapping = setOf(action.i, action.j))
+            is ArrayAction.Move -> Highlight(swapping = setOf(action.to), lifted = action.to)
             is ArrayAction.Set -> Highlight(changed = setOf(action.index))
             is ArrayAction.MarkSorted -> Highlight(justSorted = action.indices)
             else -> None
