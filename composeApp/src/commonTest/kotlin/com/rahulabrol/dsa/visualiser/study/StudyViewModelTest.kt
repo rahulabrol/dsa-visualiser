@@ -198,4 +198,19 @@ class StudyViewModelTest {
         assertEquals(DayStatus.MISSED, calendar.status(friday.toEpochDays().toLong()))
         assertEquals(1, calendar.daysMissed)
     }
+
+    @Test
+    fun welcomeShowsOnceOnAFreshInstall() {
+        val store = MemoryStudyStore()
+        val first = viewModel(store)
+        assertTrue(first.showWelcome)
+        first.welcomeShown()
+        assertFalse(viewModel(store).showWelcome)
+    }
+
+    @Test
+    fun welcomeIsSkippedForPeopleWhoAlreadyUseTheApp() {
+        assertFalse(viewModel(savedPlan()).showWelcome)
+        assertFalse(viewModel(MemoryStudyStore(done = setOf("course.theory"))).showWelcome)
+    }
 }

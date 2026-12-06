@@ -46,6 +46,8 @@ import com.rahulabrol.dsa.visualiser.topic.TopicActions
 import com.rahulabrol.dsa.visualiser.topic.TopicScreen
 import com.rahulabrol.dsa.visualiser.today.TodayScreen
 import com.rahulabrol.dsa.visualiser.visualiser.VisualiserScreen
+import com.rahulabrol.dsa.visualiser.welcome.WelcomeActions
+import com.rahulabrol.dsa.visualiser.welcome.WelcomeScreen
 
 /** Topic id -> visualiser id, for "Watch" lessons whose visualiser exists. */
 private val TopicVisualisers = DsaCurriculum.curriculum.units
@@ -70,7 +72,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
             val study = viewModel { StudyViewModel(container.studyStore, container.lessonContent) }
             val state by study.state.collectAsStateWithLifecycle()
             val setup by study.setup.collectAsStateWithLifecycle()
-            val navigator = viewModel { Navigator(Screen.Today) }
+            val navigator = viewModel { Navigator(if (study.showWelcome) Screen.Welcome else Screen.Today) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { study.refreshToday() }
             val tabBar: @Composable () -> Unit = { TabBar(navigator.tab) { tab -> navigator.switchTab(tab) } }
 
@@ -117,8 +119,20 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                 )
             }
 
+            val welcomeActions = remember(study, navigator) {
+                WelcomeActions(
+                    shown = study::welcomeShown,
+                    choosePlan = {
+                        navigator.switchTab(Screen.Today)
+                        openSetup()
+                    },
+                    explore = { navigator.switchTab(Screen.Roadmap) },
+                )
+            }
+
             NavHost(navigator) { screen ->
                 when (screen) {
+                    Screen.Welcome -> WelcomeScreen(welcomeActions)
                     Screen.Roadmap -> RoadmapsScreen(
                         roadmaps = RoadmapCatalog.all,
                         done = state.done,
@@ -133,7 +147,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                                 done = state.done,
                                 onWatch = watch,
                                 onOpenTopic = openTopic,
-                                onStart = if (state.plan == null) openSetup else null,
+                                currentUnitId = curriculum.currentUnitId(state.done, state.plan),
                                 onBack = { navigator.pop() },
                             )
                         }

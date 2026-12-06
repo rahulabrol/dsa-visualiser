@@ -13,6 +13,9 @@ sealed interface Screen {
     data object Roadmap : Screen
     data object Progress : Screen
 
+    /** First launch only: what the app is, then plan setup or a look around. No bottom bar. */
+    data object Welcome : Screen
+
     data object Setup : Screen
 
     /** One roadmap's units and topics, opened from the Roadmap tab's list. */
@@ -45,8 +48,8 @@ enum class Move { PUSH, POP, SWITCH }
  * A small back stack. A handful of screens don't need a navigation library, and staying without one
  * keeps the APK small. Lives in a ViewModel so it survives rotation.
  *
- * The stack always starts at a tab. Back from a tab other than Today goes to Today, as in most
- * apps with a bottom bar; back from Today leaves the app.
+ * The stack starts at a tab (or, on first launch, at [Screen.Welcome]). Back from any other root
+ * goes to Today, as in most apps with a bottom bar; back from Today leaves the app.
  */
 class Navigator(start: Screen = Screen.Today) : ViewModel() {
     val stack = mutableStateListOf(start)

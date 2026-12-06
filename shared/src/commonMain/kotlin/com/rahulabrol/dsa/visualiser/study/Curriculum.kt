@@ -60,6 +60,17 @@ data class Curriculum(val units: List<StudyUnit>) {
         }
     }
 
+    /**
+     * The unit the learner is on now, or `null` when everything is done.
+     *
+     * With a plan it is the unit of the plan's first unfinished task, so topics the plan leaves
+     * out never hold the learner back. Without one it is the first unit with an unfinished lesson.
+     */
+    fun currentUnitId(done: Set<String>, plan: StudyPlan?): String? {
+        if (plan != null) return plan.tasks.firstOrNull { it.id !in done }?.unitId
+        return units.firstOrNull { unit -> unit.topics.any { topic -> topic.lessons.any { it.id !in done } } }?.id
+    }
+
     /** Problems with the content that would make a plan wrong; empty when valid. */
     fun problems(): List<String> = buildList {
         val ids = mutableSetOf<String>()

@@ -178,9 +178,11 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     padding: PaddingValues = PaddingValues(Space.edge),
+    outline: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    // [outline] emphasises one card (e.g. "you're here"); always pair it with a word, not colour alone.
+    val border = if (outline != null) BorderStroke(2.dp, outline) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     val inner: @Composable () -> Unit = { Column(Modifier.padding(padding), content = content) }
     if (onClick != null) {
         Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large, color = color, border = border, content = inner)

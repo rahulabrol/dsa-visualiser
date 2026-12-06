@@ -27,19 +27,15 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
-import visualiser.composeapp.generated.resources.action_edit_input
-import visualiser.composeapp.generated.resources.ic_edit
 import visualiser.composeapp.generated.resources.ic_first_page
 import visualiser.composeapp.generated.resources.ic_last_page
 import visualiser.composeapp.generated.resources.ic_pause_fill1
 import visualiser.composeapp.generated.resources.ic_play_arrow_fill1
-import visualiser.composeapp.generated.resources.ic_shuffle
 import visualiser.composeapp.generated.resources.ic_skip_next_fill1
 import visualiser.composeapp.generated.resources.ic_skip_previous_fill1
 import visualiser.composeapp.generated.resources.action_end
 import visualiser.composeapp.generated.resources.action_pause
 import visualiser.composeapp.generated.resources.action_play
-import visualiser.composeapp.generated.resources.action_randomise
 import visualiser.composeapp.generated.resources.action_reset
 import visualiser.composeapp.generated.resources.action_step_back
 import visualiser.composeapp.generated.resources.action_step_forward
@@ -117,18 +113,6 @@ private fun SpeedButton(speed: Speed, onSelect: (Speed) -> Unit) {
     ) {
         Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
-}
-
-/** Shuffle button for a new random input. Lives in the screen header. */
-@Composable
-fun RandomiseButton(onClick: () -> Unit) {
-    ControlButton(Res.string.action_randomise, Res.drawable.ic_shuffle, onClick)
-}
-
-/** Opens the box for typing your own array. Lives in the screen header. */
-@Composable
-fun EditInputButton(onClick: () -> Unit) {
-    ControlButton(Res.string.action_edit_input, Res.drawable.ic_edit, onClick)
 }
 
 @Composable
