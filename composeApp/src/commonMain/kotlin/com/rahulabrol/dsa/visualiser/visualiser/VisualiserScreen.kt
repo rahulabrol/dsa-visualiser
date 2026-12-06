@@ -50,13 +50,20 @@ import com.rahulabrol.dsa.visualiser.core.AlgorithmInfo
 import com.rahulabrol.dsa.visualiser.core.ArrayInput
 import com.rahulabrol.dsa.visualiser.player.PlayerActions
 import com.rahulabrol.dsa.visualiser.player.PlayerControls
-import com.rahulabrol.dsa.visualiser.player.EditInputButton
-import com.rahulabrol.dsa.visualiser.player.RandomiseButton
 import com.rahulabrol.dsa.visualiser.player.Speed
 import com.rahulabrol.dsa.visualiser.player.PlayerUiState
 import com.rahulabrol.dsa.visualiser.player.PlayerViewModel
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.AppCard
+import com.rahulabrol.dsa.visualiser.ui.AppIcon
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.FilledTonalButton
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import visualiser.composeapp.generated.resources.action_edit_input_short
+import visualiser.composeapp.generated.resources.action_randomise_short
+import visualiser.composeapp.generated.resources.ic_edit
+import visualiser.composeapp.generated.resources.ic_shuffle
 import com.rahulabrol.dsa.visualiser.ui.AppScaffold
 import com.rahulabrol.dsa.visualiser.ui.Badge
 import com.rahulabrol.dsa.visualiser.ui.Space
@@ -145,10 +152,6 @@ fun VisualiserContent(
         AppScaffold(
             title = textOf(info.nameKey),
             onBack = onBack,
-            actions = {
-                EditInputButton { editing = true }
-                RandomiseButton(actions.randomise)
-            },
             // Phones: the player is pinned to the bottom so it is always within thumb reach.
             bottomBar = { if (!wide) ControlsBar(state, actions) },
         ) { padding ->
@@ -158,8 +161,7 @@ fun VisualiserContent(
                     horizontalArrangement = Arrangement.spacedBy(Space.section),
                 ) {
                     Column(Modifier.weight(1.4f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.gap)) {
-                        Stage(state, Modifier.weight(1f).fillMaxWidth(), fill = true)
-                        ExplanationCard(state)
+                        Stage(state, Modifier.weight(1f).fillMaxWidth(), onEdit = { editing = true }, onRandom = actions.randomise, fill = true)
                         Controls(state, actions)
                     }
                     Column(
@@ -176,8 +178,7 @@ fun VisualiserContent(
                     Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = Space.edge),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Stage(state, Modifier.fillMaxWidth())
-                    ExplanationCard(state)
+                    Stage(state, Modifier.fillMaxWidth(), onEdit = { editing = true }, onRandom = actions.randomise)
                     PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
                     Facts(info)
                     Spacer(Modifier.height(Space.edge))
@@ -188,23 +189,48 @@ fun VisualiserContent(
 }
 
 /**
- * The bars and their legend, on one panel: the "stage" the algorithm plays on.
+ * The "stage" the algorithm plays on, as one panel: labelled input buttons, the bars and their
+ * legend, then the current step in words, right under the bars it describes.
  *
  * @param fill wide layout: the bars take the panel's spare height. Phones (in a scrolling
  *   column, where there is no spare height) use a fixed bar height instead.
  */
 @Composable
-private fun Stage(state: PlayerUiState, modifier: Modifier, fill: Boolean = false) {
-    AppCard(modifier, padding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp)) {
+private fun Stage(state: PlayerUiState, modifier: Modifier, onEdit: () -> Unit, onRandom: () -> Unit, fill: Boolean = false) {
+    AppCard(modifier, padding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 12.dp)) {
+        // Visible words, not bare icons, so new learners find custom input.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            InputButton(Res.string.action_edit_input_short, Res.drawable.ic_edit, onEdit)
+            InputButton(Res.string.action_randomise_short, Res.drawable.ic_shuffle, onRandom)
+            Spacer(Modifier.weight(1f))
+            StepCounter(state)
+        }
         if (fill) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
             }
         } else {
-            Bars(state, Modifier.fillMaxWidth().height(210.dp + if (state.hasCounts) CountsRowHeight else 0.dp))
+            Bars(state, Modifier.fillMaxWidth().height(176.dp + if (state.hasCounts) CountsRowHeight else 0.dp))
         }
         Spacer(Modifier.height(6.dp))
         Legend()
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Column(Modifier.padding(horizontal = 4.dp)) { Explanation(state, counter = false) }
+    }
+}
+
+/** A small tonal button with an icon and a short word, for the stage's input actions. */
+@Composable
+private fun InputButton(label: StringResource, icon: DrawableResource, onClick: () -> Unit) {
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.height(36.dp),
+        shape = MaterialTheme.shapes.small,
+        contentPadding = PaddingValues(start = 10.dp, end = 12.dp),
+    ) {
+        AppIcon(icon, null, size = 18.dp)
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
@@ -255,14 +281,20 @@ internal fun ExplanationCard(state: PlayerUiState, modifier: Modifier = Modifier
     }
 }
 
-/** Step counter and the current step's sentence. */
 @Composable
-private fun Explanation(state: PlayerUiState) {
+private fun StepCounter(state: PlayerUiState) {
     Text(
         stringResource(Res.string.step_counter, state.position, state.trace.size),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
     )
+}
+
+/** The current step's sentence, after the step counter unless [counter] is false (shown elsewhere). */
+@Composable
+private fun Explanation(state: PlayerUiState, counter: Boolean = true) {
+    if (counter) StepCounter(state)
     val text = when (val step = state.currentStep) {
         null -> stringResource(Res.string.step_start)
         else -> textOf(step.explanation)

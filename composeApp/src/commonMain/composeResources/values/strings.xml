@@ -118,8 +118,8 @@
     <string name="action_step_back">Previous step</string>
     <string name="action_reset">Back to start</string>
     <string name="action_end">Jump to end</string>
-    <string name="action_randomise">New random array</string>
-    <string name="action_edit_input">Type your own array</string>
+    <string name="action_edit_input_short">Edit array</string>
+    <string name="action_randomise_short">Random</string>
     <string name="action_run">Run</string>
     <string name="input_title">Your own array</string>
     <string name="input_label">Numbers</string>
