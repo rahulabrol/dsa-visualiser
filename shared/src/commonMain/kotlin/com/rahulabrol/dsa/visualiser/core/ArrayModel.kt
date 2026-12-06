@@ -6,9 +6,12 @@ object ArrayLimits {
     const val MIN_VALUE = 0
     const val MAX_VALUE = 999
 
-    fun validate(input: List<Int>): InputError? = when {
+    val VALUES = MIN_VALUE..MAX_VALUE
+
+    /** @param values what this algorithm accepts; never wider than [VALUES]. */
+    fun validate(input: List<Int>, values: IntRange = VALUES): InputError? = when {
         input.size > MAX_SIZE -> InputError.TooLarge(MAX_SIZE)
-        input.any { it !in MIN_VALUE..MAX_VALUE } -> InputError.ValueOutOfRange(MIN_VALUE, MAX_VALUE)
+        input.any { it !in values } -> InputError.ValueOutOfRange(values.first, values.last)
         else -> null
     }
 }
@@ -23,12 +26,14 @@ object ArrayLimits {
  *   colour).
  * @property pointers the algorithm's index variables, by the name used in its pseudocode
  *   (e.g. `j`, `j+1`). Names are code identifiers, so they are not translated.
+ * @property counts a helper array shown under the bars (counting sort's `count`), or `null`.
  */
 data class ArrayState(
     val values: List<Int>,
     val ids: List<Int> = values.indices.toList(),
     val sorted: Set<Int> = emptySet(),
     val pointers: Map<String, Int> = emptyMap(),
+    val counts: List<Int>? = null,
 ) {
     init {
         require(ids.size == values.size) { "ids and values must have the same size" }
@@ -81,6 +86,34 @@ sealed class ArrayAction : Action<ArrayState> {
             values.add(to, values.removeAt(from))
             ids.add(to, ids.removeAt(from))
             return state.copy(values = values, ids = ids)
+        }
+    }
+
+    /** Show a helper array of [size] zeros under the bars. */
+    data class ShowCounts(val size: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState) = state.copy(counts = List(size) { 0 })
+    }
+
+    /** Add one to `counts[bucket]` for the element at [index]. */
+    data class Count(val index: Int, val bucket: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState): ArrayState {
+            val counts = checkNotNull(state.counts) { "ShowCounts first" }.toMutableList()
+            counts[bucket]++
+            return state.copy(counts = counts)
+        }
+    }
+
+    /**
+     * A [Move] that also takes one from `counts[bucket]`: the element is placed from its bucket
+     * into its final position [to], which is marked sorted. Only for algorithms that place left
+     * to right, so positions before [to] never shift.
+     */
+    data class Place(val from: Int, val to: Int, val bucket: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState): ArrayState {
+            val moved = Move(from, to).applyTo(state)
+            val counts = checkNotNull(state.counts) { "ShowCounts first" }.toMutableList()
+            counts[bucket]--
+            return moved.copy(counts = counts, sorted = state.sorted + to)
         }
     }
 

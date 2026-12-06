@@ -124,6 +124,7 @@ fun VisualiserContent(
     if (editing) {
         InputDialog(
             initial = state.trace.initial.values,
+            values = info.values,
             parse = parseInput,
             onRun = { values ->
                 actions.setInput(values)
@@ -200,7 +201,7 @@ private fun Stage(state: PlayerUiState, modifier: Modifier, fill: Boolean = fals
                 Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
             }
         } else {
-            Bars(state, Modifier.fillMaxWidth().height(210.dp))
+            Bars(state, Modifier.fillMaxWidth().height(210.dp + if (state.hasCounts) CountsRowHeight else 0.dp))
         }
         Spacer(Modifier.height(6.dp))
         Legend()
@@ -241,6 +242,7 @@ private fun Bars(state: PlayerUiState, modifier: Modifier) {
         animationMs = state.animationMs,
         description = stringResource(Res.string.bars_description, state.array.values.joinToString()),
         modifier = modifier.heightIn(min = 160.dp),
+        reserveCounts = state.hasCounts,
     )
 }
 

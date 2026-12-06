@@ -1,6 +1,7 @@
 package com.rahulabrol.dsa.visualiser.algorithms
 
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
+import com.rahulabrol.dsa.visualiser.algorithms.sorting.CountingSort
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.InsertionSort
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.MergeSort
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.QuickSort
@@ -15,7 +16,7 @@ typealias ArrayAlgorithm = Algorithm<List<Int>, ArrayState>
  * Curriculum topics and lesson `::visual` blocks refer to these ids. Register new algorithms here.
  */
 object AlgorithmCatalog {
-    val all: List<ArrayAlgorithm> = listOf(BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort)
+    val all: List<ArrayAlgorithm> = listOf(BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, CountingSort)
 
     private val byId = all.associateBy { it.info.id }
 

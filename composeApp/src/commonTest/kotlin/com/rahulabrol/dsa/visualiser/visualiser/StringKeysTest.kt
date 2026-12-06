@@ -23,8 +23,9 @@ class StringKeysTest {
     @Test
     fun explanationKeysExist() = algorithms.forEach { algorithm ->
         val random = Random(7)
-        val inputs = listOf(algorithm.sampleInput(), emptyList(), listOf(1), (10 downTo 0).toList()) +
-            List(20) { List(random.nextInt(ArrayLimits.MAX_SIZE)) { random.nextInt(100) } }
+        val top = minOf(algorithm.info.values.last, 99)
+        val inputs = listOf(algorithm.sampleInput(), emptyList(), listOf(1), (minOf(top, 40) downTo 0).toList()) +
+            List(20) { List(random.nextInt(ArrayLimits.MAX_SIZE)) { random.nextInt(top + 1) } }
         val keys = inputs.flatMap { input -> algorithm.trace(input).steps.map { it.explanation.key } }.toSet()
         keys.forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
     }

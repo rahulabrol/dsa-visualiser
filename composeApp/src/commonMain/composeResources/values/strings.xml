@@ -7,6 +7,7 @@
     <string name="algo_insertion_sort">Insertion sort</string>
     <string name="algo_merge_sort">Merge sort</string>
     <string name="algo_quick_sort">Quick sort</string>
+    <string name="algo_counting_sort">Counting sort</string>
 
     <!-- Algorithm facts -->
     <string name="info_title">Complexity</string>
@@ -35,6 +36,9 @@
     <string name="step_pivot">The last value, %1$d, is the pivot.</string>
     <string name="step_pivot_left">%1$d is smaller than the pivot, so swap it into the left part.</string>
     <string name="step_pivot_left_already">%1$d is smaller than the pivot and already in the left part.</string>
+    <string name="step_counts_start">Make one counter for each value from 0 to %1$d, all starting at 0.</string>
+    <string name="step_count">Count this %1$d: there are now %2$d of them.</string>
+    <string name="step_place">The next value in order is %1$d, so it goes to position %2$d.</string>
     <string name="step_pivot_place">Swap the pivot %1$d between the smaller and the larger values.</string>
     <string name="step_done">Done in %1$d steps.</string>
     <string name="step_counter">Step %1$d of %2$d</string>
@@ -76,6 +80,16 @@
     <string name="merge_sort_code_7">if left[i] &lt;= right[j]: left[i] stays, i++</string>
     <string name="merge_sort_code_8">else: move right[j] in front of left[i], j++</string>
     <string name="merge_sort_code_9">the rest of the other half is already in order</string>
+
+    <!-- Counting sort pseudocode: must match CountingSort.kt line for line. -->
+    <string name="counting_sort_code_0">count = [0, 0, ..., 0] (one per value 0..k)</string>
+    <string name="counting_sort_code_1">for each x in a</string>
+    <string name="counting_sort_code_2">count[x] = count[x] + 1</string>
+    <string name="counting_sort_code_3">pos = 0</string>
+    <string name="counting_sort_code_4">for v from 0 to k</string>
+    <string name="counting_sort_code_5">while count[v] > 0</string>
+    <string name="counting_sort_code_6">put the next v at pos; count[v]--; pos++</string>
+    <string name="counting_sort_code_7">a is sorted</string>
 
     <!-- Quick sort pseudocode: must match QuickSort.kt line for line. -->
     <string name="quick_sort_code_0">quickSort(lo, hi)</string>

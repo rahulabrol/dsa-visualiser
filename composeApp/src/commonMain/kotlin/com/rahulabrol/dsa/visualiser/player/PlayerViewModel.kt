@@ -38,6 +38,9 @@ data class PlayerUiState(
     val highlight: Highlight get() = Highlight.of(currentStep)
     val atStart: Boolean get() = position == 0
     val atEnd: Boolean get() = position == trace.size
+
+    /** Whether this run shows a helper array (counting sort); space is kept for it from the start. */
+    val hasCounts: Boolean get() = trace.final.counts != null
 }
 
 /** Plays back a precomputed trace. Never runs algorithm logic itself, only moves the position. */
@@ -113,14 +116,17 @@ class PlayerViewModel(
     fun randomise() {
         pause()
         val size = algorithm.sampleInput().size.coerceAtLeast(MIN_RANDOM_SIZE)
-        val input = List(size) { random.nextInt(RANDOM_MIN, RANDOM_MAX + 1) }
+        // Values from 5 to 99 read well as bars; algorithms with a small range use all of it.
+        val allowed = algorithm.info.values
+        val range = if (allowed.last < RANDOM_MAX) allowed else maxOf(RANDOM_MIN, allowed.first)..RANDOM_MAX
+        val input = List(size) { random.nextInt(range.first, range.last + 1) }
         check(algorithm.validate(input) == null)
         val speed = _state.value.speed
         _state.value = PlayerUiState(algorithm.trace(input), speed = speed)
     }
 
     /** Reads typed text with this algorithm's rules; a [ArrayInput.Result.Valid] can be passed to [setInput]. */
-    fun parseInput(text: String): ArrayInput.Result = ArrayInput.parse(text, algorithm::validate)
+    fun parseInput(text: String): ArrayInput.Result = ArrayInput.parse(text, algorithm.info.values, algorithm::validate)
 
     /** The learner's own array; replaces the trace and starts from the beginning. Ignores invalid input. */
     fun setInput(values: List<Int>) {

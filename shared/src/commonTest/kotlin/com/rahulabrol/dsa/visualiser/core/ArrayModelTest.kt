@@ -60,4 +60,16 @@ class ArrayModelTest {
         assertNull(ArrayLimits.validate(emptyList()))
         assertNull(ArrayLimits.validate(listOf(ArrayLimits.MIN_VALUE, ArrayLimits.MAX_VALUE)))
     }
+
+    @Test
+    fun countsAreCountedAndPlacedFrom() {
+        val state = ArrayAction.ShowCounts(3).applyTo(ArrayState(listOf(2, 0)))
+        val counted = ArrayAction.Count(1, 0).applyTo(ArrayAction.Count(0, 2).applyTo(state))
+        assertEquals(listOf(1, 0, 1), counted.counts)
+        val placed = ArrayAction.Place(1, 0, 0).applyTo(counted)
+        assertEquals(listOf(0, 2), placed.values)
+        assertEquals(listOf(1, 0), placed.ids)
+        assertEquals(listOf(0, 0, 1), placed.counts)
+        assertEquals(setOf(0), placed.sorted)
+    }
 }

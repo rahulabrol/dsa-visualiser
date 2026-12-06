@@ -15,7 +15,21 @@ import kotlin.test.assertTrue
 /** Tests every sorting algorithm must pass. Subclass it once per algorithm. */
 abstract class SortingContract(private val algorithm: Algorithm<List<Int>, ArrayState>) {
 
-    private fun check(input: List<Int>) {
+    /**
+     * [raw] scaled into the algorithm's allowed values, keeping order (sorted stays sorted,
+     * equal stays equal). Unchanged for algorithms that accept the full range.
+     */
+    private fun fit(raw: List<Int>): List<Int> {
+        val values = algorithm.info.values
+        val top = raw.maxOrNull() ?: return raw
+        if (top <= values.last) return raw
+        return raw.map { values.first + (it.toLong() * (values.last - values.first) / top).toInt() }
+    }
+
+    private fun trace(raw: List<Int>) = algorithm.trace(fit(raw))
+
+    private fun check(raw: List<Int>) {
+        val input = fit(raw)
         val trace = algorithm.trace(input)
         val expected = input.sorted()
         assertEquals(input, trace.initial.values, "initial state must be the input")
@@ -57,7 +71,7 @@ abstract class SortingContract(private val algorithm: Algorithm<List<Int>, Array
 
     @Test
     fun replayFromAnyIndexMatchesSequentialReplay() {
-        val trace = algorithm.trace(List(40) { (it * 37) % 23 })
+        val trace = trace(List(40) { (it * 37) % 23 })
         var state = trace.initial
         for (count in 0..trace.size) {
             assertEquals(state, trace.stateAt(count), "stateAt($count)")
@@ -67,7 +81,7 @@ abstract class SortingContract(private val algorithm: Algorithm<List<Int>, Array
 
     @Test
     fun worstCaseStaysUnderStepCap() {
-        val trace = algorithm.trace((ArrayLimits.MAX_SIZE - 1 downTo 0).toList())
+        val trace = trace((ArrayLimits.MAX_SIZE - 1 downTo 0).toList())
         assertTrue(trace.size <= Trace.MAX_STEPS, "worst case took ${trace.size} steps")
     }
 

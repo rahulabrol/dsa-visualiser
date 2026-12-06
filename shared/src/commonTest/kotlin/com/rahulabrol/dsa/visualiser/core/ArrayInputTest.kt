@@ -40,6 +40,9 @@ class ArrayInputTest {
     fun appliesTheAlgorithmsOwnRules() {
         val error = InputError.TooLarge(3)
         assertEquals(Invalid(error), ArrayInput.parse("1 2 3 4") { if (it.size > 3) error else null })
+        val small = Invalid(InputError.ValueOutOfRange(0, 9))
+        assertEquals(small, ArrayInput.parse("3 12", values = 0..9))
+        assertEquals(small, ArrayInput.parse("3 99999999999", values = 0..9))
     }
 
     @Test

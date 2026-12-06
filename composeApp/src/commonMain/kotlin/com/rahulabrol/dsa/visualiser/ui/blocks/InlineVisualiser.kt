@@ -22,6 +22,7 @@ import com.rahulabrol.dsa.visualiser.player.PlayerActions
 import com.rahulabrol.dsa.visualiser.player.PlayerControls
 import com.rahulabrol.dsa.visualiser.player.PlayerViewModel
 import com.rahulabrol.dsa.visualiser.visualiser.ArrayBars
+import com.rahulabrol.dsa.visualiser.visualiser.CountsRowHeight
 import com.rahulabrol.dsa.visualiser.visualiser.ExplanationCard
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
@@ -62,7 +63,8 @@ fun InlineVisualiser(block: Block.Visual, modifier: Modifier = Modifier) {
             highlight = state.highlight,
             animationMs = state.animationMs,
             description = stringResource(Res.string.bars_description, state.array.values.joinToString()),
-            modifier = Modifier.fillMaxWidth().height(170.dp),
+            modifier = Modifier.fillMaxWidth().height(170.dp + if (state.hasCounts) CountsRowHeight else 0.dp),
+            reserveCounts = state.hasCounts,
         )
         RowDivider(Modifier.padding(vertical = 8.dp))
         ExplanationCard(state, Modifier.padding(horizontal = 4.dp), framed = false)
