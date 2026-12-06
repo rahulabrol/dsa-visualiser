@@ -1,5 +1,7 @@
 package com.rahulabrol.dsa.visualiser.lesson
 
+import androidx.compose.foundation.layout.PaddingValues
+import com.rahulabrol.dsa.visualiser.ui.AppCard
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +143,15 @@ private fun Reader(doc: LessonDoc, done: Boolean, actions: LessonActions) {
         Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
             // Segmented progress: one segment per card, the read ones filled.
             Segments(doc.cards.size, page, Modifier.contentWidth().padding(horizontal = Space.edge, vertical = 6.dp))
-            HorizontalPager(pager, Modifier.weight(1f).contentWidth(), beyondViewportPageCount = 0, key = { it }) { index ->
+            // The next card peeks in at the side: a pile of cards to swipe through, not one long page.
+            HorizontalPager(
+                pager,
+                Modifier.weight(1f).contentWidth(),
+                contentPadding = PaddingValues(horizontal = Space.edge + 4.dp),
+                pageSpacing = 10.dp,
+                beyondViewportPageCount = 0,
+                key = { it },
+            ) { index ->
                 CardPage(doc.cards[index])
             }
         }
@@ -150,12 +160,13 @@ private fun Reader(doc: LessonDoc, done: Boolean, actions: LessonActions) {
 
 @Composable
 private fun CardPage(card: Card) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.edge, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        card.blocks.forEach { LessonBlock(it) }
-        Spacer(Modifier.height(16.dp))
+    AppCard(Modifier.fillMaxSize().padding(top = 6.dp, bottom = 12.dp), padding = PaddingValues(0.dp)) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            card.blocks.forEach { LessonBlock(it) }
+        }
     }
 }
 

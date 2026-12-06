@@ -61,26 +61,31 @@ fun LessonBlock(block: Block) {
     when (block) {
         is Block.Heading -> Text(
             styled(block.runs),
-            style = if (block.level == 2) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+            style = if (block.level == 2) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 4.dp).semantics { heading() },
         )
-        is Block.Paragraph -> Text(styled(block.runs), style = MaterialTheme.typography.bodyLarge)
+        is Block.Paragraph -> Text(styled(block.runs), style = readingStyle())
         is Block.BulletList -> ListItems(block.items) { "•" }
         is Block.NumberedList -> ListItems(block.items) { "${it + 1}." }
         is Block.Code -> CodeBlock(block.text)
         is Block.Callout -> Callout(block)
         is Block.Visual -> InlineVisualiser(block)
+        is Block.Diagram -> Diagram(block.diagram)
     }
 }
+
+/** Body text for reading: a step larger and airier than UI text, so a lesson reads like a page. */
+@Composable
+private fun readingStyle() = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 27.sp)
 
 @Composable
 private fun ListItems(items: List<List<Run>>, marker: (Int) -> String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items.forEachIndexed { index, runs ->
             Row {
-                Text(marker(index), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.widthIn(min = 24.dp))
-                Text(styled(runs), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(marker(index), style = readingStyle(), modifier = Modifier.widthIn(min = 24.dp))
+                Text(styled(runs), style = readingStyle(), modifier = Modifier.weight(1f))
             }
         }
     }
