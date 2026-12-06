@@ -213,4 +213,22 @@ class StudyViewModelTest {
         assertFalse(viewModel(savedPlan()).showWelcome)
         assertFalse(viewModel(MemoryStudyStore(done = setOf("course.theory"))).showWelcome)
     }
+
+    @Test
+    fun nextTaskIsTheFirstReadyUnfinishedTaskToday() {
+        val vm = viewModel(savedPlan(start = today))
+        val tasks = vm.state.value.todayPlan!!.tasks
+        val ready = setOf(tasks[0].id, tasks[2].id)
+        assertEquals(tasks[0], vm.state.value.nextTask { it.id in ready })
+        vm.toggleDone(tasks[0].id)
+        assertEquals(tasks[2], vm.state.value.nextTask { it.id in ready })
+        vm.toggleDone(tasks[2].id)
+        assertNull(vm.state.value.nextTask { it.id in ready })
+    }
+
+    @Test
+    fun noNextTaskBeforeThePlanStarts() {
+        val vm = viewModel(savedPlan(start = today.plus(3, DateTimeUnit.DAY)))
+        assertNull(vm.state.value.nextTask { true })
+    }
 }

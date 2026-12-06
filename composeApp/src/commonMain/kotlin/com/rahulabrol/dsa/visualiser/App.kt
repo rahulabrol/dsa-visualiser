@@ -92,6 +92,18 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                             navigator.push(if (problem) Screen.Problem(task.id) else Screen.Topic(task.topicId, TopicStep.of(task.lesson.kind)))
                         }
                     },
+                    start = { task ->
+                        if (task is LessonTask) {
+                            val readable = task.id in study.state.value.readable
+                            val visualiser = TopicVisualisers[task.topicId]
+                            when {
+                                task.lesson.kind == LessonKind.VISUAL && visualiser != null -> navigator.push(Screen.Visualiser(visualiser))
+                                task.lesson.kind == LessonKind.PROBLEM && readable -> navigator.push(Screen.Problem(task.id))
+                                readable -> navigator.push(Screen.Lesson(task.id))
+                                else -> navigator.push(Screen.Topic(task.topicId, TopicStep.of(task.lesson.kind)))
+                            }
+                        }
+                    },
                     replan = study::replan,
                     acceptReplan = study::acceptReplan,
                     dismissReplan = study::dismissReplan,
