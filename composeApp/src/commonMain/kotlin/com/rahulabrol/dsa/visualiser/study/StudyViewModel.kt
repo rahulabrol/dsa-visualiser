@@ -196,6 +196,17 @@ class StudyViewModel(
 
     fun dismissReplan() = _state.update { it.copy(replanOffer = null) }
 
+    /**
+     * Whether to open on the welcome screen: only on a fresh install (never welcomed, no plan,
+     * nothing done), so people updating the app with progress go straight to Today.
+     */
+    val showWelcome: Boolean = !store.welcomeSeen && store.planText == null && store.done.isEmpty()
+
+    /** The welcome was shown; never show it again. */
+    fun welcomeShown() {
+        store.welcomeSeen = true
+    }
+
     fun clearPlan() {
         store.planText = null
         store.startEpochDay = null

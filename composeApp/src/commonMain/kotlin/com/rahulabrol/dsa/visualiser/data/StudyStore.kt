@@ -23,6 +23,9 @@ interface StudyStore {
 
     /** Preferred solution language (an id from [com.rahulabrol.dsa.visualiser.content.ProblemDoc.LANGUAGES]). */
     var solutionLanguage: String?
+
+    /** Whether the first-launch welcome has been shown. */
+    var welcomeSeen: Boolean
 }
 
 /** Backed by SharedPreferences (Android), NSUserDefaults (iOS) or localStorage (web). */
@@ -63,6 +66,10 @@ class SettingsStudyStore(
             override var solutionLanguage: String?
                 get() = settings.getStringOrNull(LANGUAGE)
                 set(value) = if (value == null) settings.remove(LANGUAGE) else settings.putString(LANGUAGE, value)
+
+            override var welcomeSeen: Boolean
+                get() = settings.getBoolean(WELCOME_SEEN, false)
+                set(value) = settings.putBoolean(WELCOME_SEEN, value)
         }
     } else {
         MemoryStudyStore()
@@ -92,6 +99,10 @@ class SettingsStudyStore(
         get() = delegate.solutionLanguage
         set(value) { delegate.solutionLanguage = value }
 
+    override var welcomeSeen: Boolean
+        get() = delegate.welcomeSeen
+        set(value) { delegate.welcomeSeen = value }
+
     private companion object {
         const val PLAN = "study.plan"
         const val START = "study.start"
@@ -99,6 +110,7 @@ class SettingsStudyStore(
         const val RATINGS = "study.ratings"
         const val DONE_ON = "study.doneOn"
         const val LANGUAGE = "study.solutionLanguage"
+        const val WELCOME_SEEN = "app.welcomeSeen"
     }
 }
 
@@ -110,4 +122,5 @@ class MemoryStudyStore(
     override var ratings: Map<String, Rating> = emptyMap(),
     override var doneOn: Map<String, Long> = emptyMap(),
     override var solutionLanguage: String? = null,
+    override var welcomeSeen: Boolean = false,
 ) : StudyStore

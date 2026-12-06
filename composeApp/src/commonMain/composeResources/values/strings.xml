@@ -504,4 +504,15 @@
     <string name="progress_ratings_empty">Rate a problem after you try it, and your results show up here.</string>
     <string name="progress_units">Units</string>
     <string name="progress_unit_value">%1$d of %2$d</string>
+    <!-- First-launch welcome -->
+    <string name="welcome_title">Learn by watching it run</string>
+    <string name="welcome_subtitle">Visualiser shows how algorithms work, one step at a time, then helps you practise them.</string>
+    <string name="welcome_watch_title">Watch every step</string>
+    <string name="welcome_watch_body">Play, pause and step back through each algorithm, with the line of code it runs.</string>
+    <string name="welcome_plan_title">Follow a plan</string>
+    <string name="welcome_plan_body">Pick 1 to 12 months and get a day-by-day plan of lessons and problems.</string>
+    <string name="welcome_free_title">Free and offline</string>
+    <string name="welcome_free_body">No ads, no login, no tracking. Everything works without internet.</string>
+    <string name="welcome_choose_plan">Choose a plan</string>
+    <string name="welcome_explore">Look around first</string>
 </resources>

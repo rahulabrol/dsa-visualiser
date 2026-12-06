@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Visualiser mark, for use inside the app (tint it). Same shapes as the launcher icon in
+     tools/icon/render-icons.swift, moved so the mark's 72-unit square starts at 0,0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:pathData="M20,19L36,51"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="13"
+        android:strokeLineCap="round" />
+    <path android:fillColor="#FF000000" android:pathData="M39,40.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z" />
+    <path android:fillColor="#FF000000" android:pathData="M42.7,32.5a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0Z" />
+    <path android:fillColor="#FF000000" android:pathData="M45,20a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" />
+</vector>
