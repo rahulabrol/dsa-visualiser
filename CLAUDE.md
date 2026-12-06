@@ -1,7 +1,9 @@
-# CLAUDE.md — DSA Visualiser
+# CLAUDE.md — Visualiser
 
-A free, open-source, offline-first app for **learning and practising Data Structures & Algorithms
-by watching them run step by step**. Kotlin Multiplatform + Compose Multiplatform, one codebase for
+A free, open-source, offline-first app for **learning and practising computer science by watching
+it run step by step**. The app is named **Visualiser** (not "DSA Visualiser"): DSA is the first
+course, and system design, databases, AOSP and others will follow, so keep app-level names, copy
+and architecture topic-neutral. Course content may say DSA. Kotlin Multiplatform + Compose Multiplatform, one codebase for
 Android, iOS and Web (Wasm/JS). Target audience: every student on any device, including cheap
 Android phones on slow or no internet. See `docs/ROADMAP.md` for the plan.
 

@@ -37,10 +37,10 @@ jobs:
         run: |
           ./gradlew :shared:jvmTest :composeApp:assembleDebug
           mkdir -p dist
-          cp composeApp/build/outputs/apk/debug/composeApp-debug.apk "dist/dsa-visualiser-${GITHUB_REF_NAME}-debug.apk"
+          cp composeApp/build/outputs/apk/debug/composeApp-debug.apk "dist/visualiser-${GITHUB_REF_NAME}-debug.apk"
           if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
             ./gradlew :composeApp:assembleRelease
-            cp composeApp/build/outputs/apk/release/composeApp-release.apk "dist/dsa-visualiser-${GITHUB_REF_NAME}.apk"
+            cp composeApp/build/outputs/apk/release/composeApp-release.apk "dist/visualiser-${GITHUB_REF_NAME}.apk"
           fi
 
       - name: Publish GitHub Release

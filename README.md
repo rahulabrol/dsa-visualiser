@@ -1,14 +1,15 @@
-# DSA Visualiser
+# Visualiser
 
-A free, open-source app for **learning Data Structures & Algorithms by watching them run step by
-step**, then practising them. It runs on Android, iOS and the web from one Kotlin Multiplatform
+A free, open-source app for **learning computer science by watching it run step by step**, then
+practising it. The first course is Data Structures & Algorithms; system design, databases, AOSP
+and more are planned. It runs on Android, iOS and the web from one Kotlin Multiplatform
 codebase, works fully offline, and has no ads, no tracking and no login.
 
 > Status: early development (Phase 0). See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Download
 - **Android:** grab the latest APK from [Releases](../../releases)
-- **Web:** coming with v0.1 (GitHub Pages)
+- **Web:** https://rahulabrol.github.io/dsa-visualiser/
 
 ## Tech
 Kotlin Multiplatform · Compose Multiplatform · targets Android (minSdk 24), iOS, Web (Wasm/JS).
