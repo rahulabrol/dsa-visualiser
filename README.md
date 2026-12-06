@@ -9,7 +9,7 @@ practising it. The first course is Data Structures & Algorithms; system design, 
 and more are planned. It runs on Android, iOS and the web from one Kotlin Multiplatform
 codebase, works fully offline, and has no ads, no tracking and no login.
 
-> Status: early development (Phase 0). See [docs/ROADMAP.md](docs/ROADMAP.md).
+> Status: early development (v0.2.0, Phase 2: study path). See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Screenshots
 

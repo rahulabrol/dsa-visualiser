@@ -13,7 +13,7 @@ course is DSA; system design, databases, AOSP and more come later (Phase 6).
 | Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps and moves, gliding code highlight); bubble, selection, insertion, merge, quick and counting sort |
 | Tests | Trace engine + reusable sorting contract (empty, duplicates, random, replay, step cap) |
 | Git / CI / license | GitHub, Apache-2.0, CI on PRs, release workflow on `v*` tags |
-| Release | v0.1.0 on GitHub Releases (signed APK, R8 shrinking) and GitHub Pages (web) |
+| Release | v0.2.0 on GitHub Releases (signed APK, R8 shrinking, 1.8 MB) and GitHub Pages (web) |
 | Package | Renamed to `com.rahulabrol.dsa.visualiser` |
 
 ## Why this stack can serve billions for free
@@ -24,7 +24,7 @@ course is DSA; system design, databases, AOSP and more come later (Phase 6).
 
 ## Phases
 
-### Phase 0: Foundation (now)
+### Phase 0: Foundation
 - [x] `git init`, add LICENSE (Apache-2.0), push to GitHub
 - [x] CLAUDE.md rules, README
 - [ ] CONTRIBUTING.md
@@ -47,15 +47,18 @@ course is DSA; system design, databases, AOSP and more come later (Phase 6).
 - [x] Content parser (lesson format in `shared/content`, validated by `ContentFilesTest`)
 - [ ] Spaced repetition
 - [x] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
-- [x] Topic screen: Learn / Watch / Practise / Solve tabs, done ticks, extra practice, prerequisites
+- [x] Topic screen: Learn → Watch → Practise → Solve on one page, "Up next", done ticks, extra practice, prerequisites
 - [x] Local progress storage (no account)
 - [x] Study calendar on Progress: start date, studied days (tick), missed planned days (cross), streak
 - [ ] Export/import progress file
 - [x] Lesson reader with inline visualisers; first lessons: How to use this course, Big-O, Bubble sort
 - [x] Architecture documented in `docs/ARCHITECTURE.md`
 - [x] Problem screen: statement, examples, progressive hints, approach, solutions, self-rating
+- [x] Roadmap tab listing skill-based and role-based roadmaps (DSA ready, the rest coming soon)
+- [x] First-launch welcome, app icon and name "Visualiser", "Up next" card on Today
 - [ ] Content: Unit 0 Foundations and Unit 1 Arrays, fully authored
-- **Ship v0.2:** first full study experience
+- **Shipped v0.2.0:** the study experience and the full design review. The Unit 0–1 content is
+  still to come; finishing it is the next milestone (v0.3).
 
 ### Phase 3: Linear units (content + visualisers + practice + problems per unit)
 - [ ] Searching: linear, binary search and variants
