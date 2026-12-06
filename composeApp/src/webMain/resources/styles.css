@@ -5,3 +5,36 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+/* Loading screen, shown until the app has started. Colours match the app theme and the logo. */
+:root {
+    --page: #F5F6F8;
+    --brand: #1F5FAF;
+    --track: #D8E6FB;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #0E1116;
+        --brand: #8AB8FF;
+        --track: #1C3A63;
+    }
+}
+
+body {
+    background: var(--page);
+}
+
+.loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+}
+
+.loading .logo { fill: var(--brand); stroke: var(--brand); }
+.loading .track { stroke: var(--track); }
+.loading .arc { stroke: var(--brand); }

@@ -8,17 +8,27 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E1116" media="(prefers-color-scheme: dark)">
 </head>
-<body style="text-align: center; align-content: center">
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 50 50" role="presentation">
-    <circle cx="25" cy="25" r="20" stroke="#ccc" stroke-width="4" fill="none"/>
-    <circle cx="25" cy="25" r="20" stroke="#333" stroke-width="4" fill="none" stroke-linecap="round"
-            stroke-dasharray="90 125">
-        <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
-                          repeatCount="indefinite"/>
-    </circle>
-</svg>
+<body>
+<div class="loading" role="presentation">
+    <!-- The logo mark; same shapes as tools/icon/render-icons.swift. -->
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="18 18 72 72">
+        <path d="M38,37L54,69" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <circle cx="60" cy="58.5" r="3" stroke="none"/>
+        <circle cx="64.3" cy="50.5" r="3.6" stroke="none"/>
+        <circle cx="72" cy="38" r="9" stroke="none"/>
+    </svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 50 50">
+        <circle class="track" cx="25" cy="25" r="20" stroke-width="4" fill="none"/>
+        <circle class="arc" cx="25" cy="25" r="20" stroke-width="4" fill="none" stroke-linecap="round"
+                stroke-dasharray="90 125">
+            <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s"
+                              repeatCount="indefinite"/>
+        </circle>
+    </svg>
+</div>
 <script type="application/javascript" src="composeApp.js"></script>
 <script>
     // Give the Compose canvas keyboard focus once it exists, so shortcuts (Space, arrows,
