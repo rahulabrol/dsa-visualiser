@@ -14,17 +14,15 @@ let visible = CGRect(x: 18, y: 18, width: 72, height: 72)
 
 func color(_ hex: UInt32) -> CGColor {
     CGColor(
-        red: CGFloat((hex >> 16) & 0xFF) / 255,
+        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
         green: CGFloat((hex >> 8) & 0xFF) / 255,
         blue: CGFloat(hex & 0xFF) / 255,
         alpha: 1
     )
 }
 
-let gradientStart = color(0x2F76D6)
-let gradientEnd = color(0x174A8F)
-let white = color(0xFFFFFF)
-let amber = color(0xFFB547)
+let background = color(0xFFFFFF)
+let ink = color(0x1F5FAF) // brand primary; the whole mark is this one colour
 
 enum Mask { case none, rounded, circle }
 
@@ -49,26 +47,25 @@ func render(_ path: String, size: Int, mask: Mask, opaque: Bool = false) {
     case .circle: ctx.addEllipse(in: visible); ctx.clip()
     }
 
-    let gradient = CGGradient(colorsSpace: nil, colors: [gradientStart, gradientEnd] as CFArray, locations: [0, 1])!
-    ctx.drawLinearGradient(gradient, start: CGPoint(x: 18, y: 18), end: CGPoint(x: 90, y: 90),
-                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    ctx.setFillColor(background)
+    ctx.fill(CGRect(x: 0, y: 0, width: canvas, height: canvas))
 
-    ctx.setStrokeColor(white)
-    ctx.setLineWidth(7)
+    // The path so far: one thick, round-ended stroke (the left arm of the V).
+    ctx.setStrokeColor(ink)
+    ctx.setLineWidth(13)
     ctx.setLineCap(.round)
-    ctx.setLineJoin(.round)
-    ctx.move(to: CGPoint(x: 37, y: 40))
-    ctx.addLine(to: CGPoint(x: 54, y: 70))
-    ctx.addLine(to: CGPoint(x: 71, y: 40))
+    ctx.move(to: CGPoint(x: 38, y: 37))
+    ctx.addLine(to: CGPoint(x: 54, y: 69))
     ctx.strokePath()
 
-    func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ c: CGColor) {
-        ctx.setFillColor(c)
+    // The steps ahead (two small dots) and the current step (the big dot) form the right arm.
+    func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) {
+        ctx.setFillColor(ink)
         ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
     }
-    dot(37, 40, 6.5, white)
-    dot(54, 70, 6.5, white)
-    dot(71, 40, 8, amber)
+    dot(60, 58.5, 3)
+    dot(64.3, 50.5, 3.6)
+    dot(72, 38, 9)
 
     let url = URL(fileURLWithPath: path)
     try! FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)

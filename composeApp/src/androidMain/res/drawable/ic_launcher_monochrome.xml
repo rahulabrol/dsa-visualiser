@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Visualiser launcher icon, monochrome layer for themed icons (Android 13+): a "V" drawn as a path through three steps; the last step is
-     highlighted, like the current step in the player. Safe zone is the centre 66 of 108. -->
+<!-- Visualiser launcher icon, monochrome layer for themed icons (Android 13+): a "V" whose left arm is the path travelled so far (one thick
+     stroke) and whose right arm is the steps ahead (two small dots) leading to the current step
+     (the big dot). One colour. Safe zone is the centre 66 of 108. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M37,40L54,70L71,40"
+        android:pathData="M38,37L54,69"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30.5,40a6.5,6.5 0 1,0 13.0,0a6.5,6.5 0 1,0 -13.0,0Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M47.5,70a6.5,6.5 0 1,0 13.0,0a6.5,6.5 0 1,0 -13.0,0Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M63,40a8,8 0 1,0 16,0a8,8 0 1,0 -16,0Z" />
+        android:strokeWidth="13"
+        android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M57,58.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M60.699999999999996,50.5a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M63,38a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z" />
 </vector>
