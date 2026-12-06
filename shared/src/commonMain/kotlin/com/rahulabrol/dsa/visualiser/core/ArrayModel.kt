@@ -65,6 +65,25 @@ sealed class ArrayAction : Action<ArrayState> {
         }
     }
 
+    /** Only move the pointers (e.g. `min = j`); values do not change. */
+    data class Point(override val pointers: Map<String, Int>) : ArrayAction() {
+        override fun change(state: ArrayState) = state
+    }
+
+    /**
+     * Take the element at [from] out and insert it at [to]; the elements in between shift by one
+     * towards [from]. Ids travel with their values, so the UI can show one element moving.
+     */
+    data class Move(val from: Int, val to: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
+        override fun change(state: ArrayState): ArrayState {
+            val values = state.values.toMutableList()
+            val ids = state.ids.toMutableList()
+            values.add(to, values.removeAt(from))
+            ids.add(to, ids.removeAt(from))
+            return state.copy(values = values, ids = ids)
+        }
+    }
+
     /** Overwrite one value; the element keeps its identity (the bar grows or shrinks in place). */
     data class Set(val index: Int, val value: Int, override val pointers: Map<String, Int>? = null) : ArrayAction() {
         override fun change(state: ArrayState): ArrayState {

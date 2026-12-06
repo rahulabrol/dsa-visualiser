@@ -25,6 +25,13 @@ abstract class SortingContract(private val algorithm: Algorithm<List<Int>, Array
         trace.final.ids.forEachIndexed { index, id ->
             assertEquals(input[id], trace.final.values[index], "element $id must carry its value")
         }
+        assertEquals(emptyMap(), trace.final.pointers, "pointers must be cleared at the end")
+        if (algorithm.info.stable == true) {
+            val idsByValue = trace.final.ids.groupBy { input[it] }
+            idsByValue.forEach { (value, ids) ->
+                assertEquals(ids.sorted(), ids, "stable sort must keep equal values ($value) in order")
+            }
+        }
         trace.steps.forEach { step ->
             assertTrue(step.line in algorithm.info.pseudocode.indices, "bad line ${step.line}")
         }

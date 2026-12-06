@@ -3,6 +3,10 @@
 
     <!-- Algorithm names -->
     <string name="algo_bubble_sort">Bubble sort</string>
+    <string name="algo_selection_sort">Selection sort</string>
+    <string name="algo_insertion_sort">Insertion sort</string>
+    <string name="algo_merge_sort">Merge sort</string>
+    <string name="algo_quick_sort">Quick sort</string>
 
     <!-- Algorithm facts -->
     <string name="info_title">Complexity</string>
@@ -19,6 +23,19 @@
     <string name="step_swap">%1$d is bigger than %2$d, so swap them.</string>
     <string name="step_in_place">%1$d is now in its final position.</string>
     <string name="step_no_swaps">No swaps in this pass, so the rest is already sorted.</string>
+    <string name="step_all_sorted">The whole array is now sorted.</string>
+    <string name="step_selection_start">Find the smallest value from here on. Start with %1$d as the minimum.</string>
+    <string name="step_new_min">%1$d is smaller, so it becomes the new minimum.</string>
+    <string name="step_swap_min">Swap the minimum %1$d to the front of the unsorted part.</string>
+    <string name="step_insert_pick">Insert %1$d into the sorted part on its left.</string>
+    <string name="step_merge_start">Merge positions %1$d to %2$d with positions %3$d to %4$d. Each half is already sorted.</string>
+    <string name="step_merge_keep">%1$d is not bigger than %2$d, so %1$d stays where it is.</string>
+    <string name="step_merge_move">%1$d is smaller than %2$d, so move it in front.</string>
+    <string name="step_merge_rest">One half is used up, so the rest is already in order.</string>
+    <string name="step_pivot">The last value, %1$d, is the pivot.</string>
+    <string name="step_pivot_left">%1$d is smaller than the pivot, so swap it into the left part.</string>
+    <string name="step_pivot_left_already">%1$d is smaller than the pivot and already in the left part.</string>
+    <string name="step_pivot_place">Swap the pivot %1$d between the smaller and the larger values.</string>
     <string name="step_done">Done in %1$d steps.</string>
     <string name="step_counter">Step %1$d of %2$d</string>
 
@@ -31,11 +48,51 @@
     <string name="bubble_sort_code_5">a[n - 1 - i] is now in place</string>
     <string name="bubble_sort_code_6">if not swapped: stop, the rest is sorted</string>
 
+    <!-- Selection sort pseudocode: must match SelectionSort.kt line for line. -->
+    <string name="selection_sort_code_0">for i from 0 to n - 2</string>
+    <string name="selection_sort_code_1">min = i</string>
+    <string name="selection_sort_code_2">for j from i + 1 to n - 1</string>
+    <string name="selection_sort_code_3">if a[j] &lt; a[min]</string>
+    <string name="selection_sort_code_4">min = j</string>
+    <string name="selection_sort_code_5">swap a[i] and a[min]</string>
+    <string name="selection_sort_code_6">a[i] is now in place</string>
+
+    <!-- Insertion sort pseudocode: must match InsertionSort.kt line for line. -->
+    <string name="insertion_sort_code_0">for i from 1 to n - 1</string>
+    <string name="insertion_sort_code_1">j = i</string>
+    <string name="insertion_sort_code_2">while j > 0 and a[j - 1] > a[j]</string>
+    <string name="insertion_sort_code_3">swap a[j - 1] and a[j]</string>
+    <string name="insertion_sort_code_4">j = j - 1</string>
+    <string name="insertion_sort_code_5">the whole array is sorted</string>
+
+    <!-- Merge sort pseudocode: must match MergeSort.kt line for line. -->
+    <string name="merge_sort_code_0">mergeSort(lo, hi)</string>
+    <string name="merge_sort_code_1">if lo >= hi: return</string>
+    <string name="merge_sort_code_2">mid = (lo + hi) / 2</string>
+    <string name="merge_sort_code_3">mergeSort(lo, mid)</string>
+    <string name="merge_sort_code_4">mergeSort(mid + 1, hi)</string>
+    <string name="merge_sort_code_5">merge: i = start of left half, j = start of right half</string>
+    <string name="merge_sort_code_6">while both halves have elements</string>
+    <string name="merge_sort_code_7">if left[i] &lt;= right[j]: left[i] stays, i++</string>
+    <string name="merge_sort_code_8">else: move right[j] in front of left[i], j++</string>
+    <string name="merge_sort_code_9">the rest of the other half is already in order</string>
+
+    <!-- Quick sort pseudocode: must match QuickSort.kt line for line. -->
+    <string name="quick_sort_code_0">quickSort(lo, hi)</string>
+    <string name="quick_sort_code_1">if lo >= hi: a[lo] is in place (if any); return</string>
+    <string name="quick_sort_code_2">pivot = a[hi]; i = lo</string>
+    <string name="quick_sort_code_3">for j from lo to hi - 1</string>
+    <string name="quick_sort_code_4">if a[j] &lt; pivot</string>
+    <string name="quick_sort_code_5">swap a[i] and a[j]; i = i + 1</string>
+    <string name="quick_sort_code_6">swap a[i] and a[hi]</string>
+    <string name="quick_sort_code_7">the pivot a[i] is now in place</string>
+    <string name="quick_sort_code_8">quickSort(lo, i - 1); quickSort(i + 1, hi)</string>
+
     <!-- Visualiser -->
     <string name="pseudocode_title">Pseudocode</string>
     <string name="pseudocode_current_line">Current line: %1$s</string>
     <string name="legend_compare">Comparing</string>
-    <string name="legend_swap">Swapping</string>
+    <string name="legend_swap">Moving</string>
     <string name="legend_sorted">In final place</string>
     <string name="legend_idle">Not sorted yet</string>
     <string name="bars_description">Array values in order: %1$s</string>
