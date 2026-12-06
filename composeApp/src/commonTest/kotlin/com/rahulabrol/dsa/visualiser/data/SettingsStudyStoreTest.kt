@@ -17,6 +17,7 @@ class SettingsStudyStoreTest {
             done = setOf("b", "a")
             ratings = mapOf("x.p1" to Rating.SOLVED, "y.p2" to Rating.NOT_SOLVED)
             solutionLanguage = "java"
+            doneOn = mapOf("b" to 20_001L, "unit_test:arrays" to 20_002L)
         }
         val read = SettingsStudyStore(settings)
         assertEquals("plan|1|1", read.planText)
@@ -24,6 +25,7 @@ class SettingsStudyStoreTest {
         assertEquals(setOf("a", "b"), read.done)
         assertEquals(mapOf("x.p1" to Rating.SOLVED, "y.p2" to Rating.NOT_SOLVED), read.ratings)
         assertEquals("java", read.solutionLanguage)
+        assertEquals(mapOf("b" to 20_001L, "unit_test:arrays" to 20_002L), read.doneOn)
     }
 
     @Test

@@ -49,6 +49,7 @@ step and then practising them. It should work on a cheap phone, offline, for fre
 - [x] Navigation, DSA roadmap home, plan setup (duration, study days, start date), Today screen
 - [x] Topic screen: Learn / Watch / Practise / Solve tabs, done ticks, extra practice, prerequisites
 - [x] Local progress storage (no account)
+- [x] Study calendar on Progress: start date, studied days (tick), missed planned days (cross), streak
 - [ ] Export/import progress file
 - [x] Lesson reader with inline visualisers; first lessons: How to use this course, Big-O, Bubble sort
 - [x] Architecture documented in `docs/ARCHITECTURE.md`

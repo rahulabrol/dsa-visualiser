@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import com.rahulabrol.dsa.visualiser.study.ProgressSummary
 import com.rahulabrol.dsa.visualiser.study.Rating
+import com.rahulabrol.dsa.visualiser.study.StudyCalendar
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.AppCard
 import com.rahulabrol.dsa.visualiser.ui.AppIcon
@@ -58,13 +59,13 @@ import visualiser.composeapp.generated.resources.progress_value_of
 import visualiser.composeapp.generated.resources.today_progress
 
 /**
- * The Progress tab: overall completion, time studied, topics and problems done, how problems
+ * The Progress tab: the study calendar first, then overall completion, time studied, topics and problems done, how problems
  * went, and each unit's progress. Every bar and ring has its number in words beside it.
  *
  * @param hasPlan whether the numbers cover a plan or (without one) the whole course.
  */
 @Composable
-fun ProgressScreen(summary: ProgressSummary, hasPlan: Boolean, tabBar: @Composable () -> Unit = {}) {
+fun ProgressScreen(summary: ProgressSummary, calendar: StudyCalendar, hasPlan: Boolean, tabBar: @Composable () -> Unit = {}) {
     AppScaffold(title = stringResource(Res.string.progress_title), largeTitle = true, bottomBar = tabBar) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -77,6 +78,7 @@ fun ProgressScreen(summary: ProgressSummary, hasPlan: Boolean, tabBar: @Composab
             verticalArrangement = Arrangement.spacedBy(Space.gap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            item { CalendarCard(calendar, Modifier.contentWidth()) }
             item { Overall(summary, hasPlan, Modifier.contentWidth()) }
             item {
                 Row(Modifier.contentWidth(), horizontalArrangement = Arrangement.spacedBy(Space.gap)) {
@@ -200,5 +202,5 @@ private fun ProgressPreview() = AppTheme {
         mapOf("bubble.p1" to Rating.SOLVED_WITH_HINTS),
         null,
     )
-    Surface { ProgressScreen(summary, hasPlan = false) }
+    Surface { ProgressScreen(summary, previewCalendar(), hasPlan = true) }
 }

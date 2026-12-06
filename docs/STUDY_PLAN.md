@@ -152,7 +152,7 @@ Running arbitrary code on a cheap phone, offline, isn't realistic for v1. So:
 | Topic | Learn / Watch / Practise / Solve tabs, done ticks |
 | Lesson reader | Swipeable cards, inline visualisers, "mark as done" |
 | Problem | Statement, examples, hints (revealed one by one), approach, solution with language tabs, self-rating |
-| Progress | Units done, problems by difficulty and pattern, time studied, revision due |
+| Progress | Study calendar (start date, studied and missed days, streak), units done, problems by difficulty and pattern, time studied, revision due |
 | Settings | Change plan, theme, solution language, reset progress, export/import progress file |
 
 ## 7. Technical decisions
