@@ -1,5 +1,7 @@
 package com.rahulabrol.dsa.visualiser.ui.blocks
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import com.rahulabrol.dsa.visualiser.ui.AppCard
 import com.rahulabrol.dsa.visualiser.ui.RowDivider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,7 +58,9 @@ fun InlineVisualiser(block: Block.Visual, modifier: Modifier = Modifier) {
         )
     }
     // One panel: the bars, what is happening, and the player.
-    AppCard(modifier.fillMaxWidth(), padding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
+    // A filled panel without an outline: it sits inside the lesson card, so no card within a card.
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
         ArrayBars(
             array = state.array,
             highlight = state.highlight,
@@ -69,5 +72,6 @@ fun InlineVisualiser(block: Block.Visual, modifier: Modifier = Modifier) {
         RowDivider(Modifier.padding(vertical = 8.dp))
         ExplanationCard(state, Modifier.padding(horizontal = 4.dp), framed = false)
         PlayerControls(state.position, state.trace.size, state.isPlaying, state.speed, actions)
+    }
     }
 }

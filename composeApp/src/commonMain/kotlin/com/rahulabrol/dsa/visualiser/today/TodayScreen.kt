@@ -64,6 +64,15 @@ import com.rahulabrol.dsa.visualiser.ui.taskTitle
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
+import com.rahulabrol.dsa.visualiser.ui.Badge
+import visualiser.composeapp.generated.resources.ic_local_fire_department_fill1
+import visualiser.composeapp.generated.resources.ic_play_arrow_fill1
+import visualiser.composeapp.generated.resources.lesson_soon
+import visualiser.composeapp.generated.resources.today_soon_body
+import visualiser.composeapp.generated.resources.today_soon_title
+import visualiser.composeapp.generated.resources.today_start
+import visualiser.composeapp.generated.resources.today_streak
+import visualiser.composeapp.generated.resources.today_up_next
 import visualiser.composeapp.generated.resources.action_cancel
 import visualiser.composeapp.generated.resources.action_watch_named
 import visualiser.composeapp.generated.resources.ic_chevron_right
@@ -76,7 +85,6 @@ import visualiser.composeapp.generated.resources.new_plan_confirm
 import visualiser.composeapp.generated.resources.new_plan_title
 import visualiser.composeapp.generated.resources.percent
 import visualiser.composeapp.generated.resources.task_kind_minutes
-import visualiser.composeapp.generated.resources.task_kind_minutes_soon
 import visualiser.composeapp.generated.resources.task_mark_done
 import visualiser.composeapp.generated.resources.today_all_done
 import visualiser.composeapp.generated.resources.today_behind
@@ -106,6 +114,8 @@ class TodayActions(
     val toggleDone: (taskId: String) -> Unit,
     val watch: (algorithmId: String) -> Unit,
     val openTask: (Task) -> Unit,
+    /** Opens the task's content directly: the lesson, the visualiser or the problem. */
+    val start: (Task) -> Unit,
     val replan: () -> Unit,
     val acceptReplan: (trim: Boolean) -> Unit,
     val dismissReplan: () -> Unit,
@@ -113,9 +123,10 @@ class TodayActions(
 )
 
 /**
- * The home tab: where you are in the plan, today's work, and what comes next. Missed work is
- * reported plainly with a way to re-plan; there are no streaks to lose. Without a plan it
- * invites the learner to make one.
+ * The home tab. It leads with one clear next step ("Up next" and a Start button, with the
+ * streak), then today's work (ready tasks first, unwritten ones grouped below), the plan's
+ * overall progress, and what comes next. Missed work is reported plainly with a way to re-plan.
+ * Without a plan it invites the learner to make one.
  *
  * @param visualiserFor the algorithm a task's "Watch" lesson can open now, if any.
  * @param hasContent whether the task has something to open yet (else "coming soon").
@@ -163,7 +174,8 @@ fun TodayScreen(
             verticalArrangement = Arrangement.spacedBy(Space.gap),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item { PlanCard(state, plan.options.totalDays, Modifier.contentWidth()) }
+            val next = state.nextTask(hasContent)
+            if (next != null) item { NextCard(next, state.calendar.streak, actions.start, Modifier.contentWidth()) }
             if (state.behind > 0 && !state.finished) item { BehindCard(state.behind, actions.replan, Modifier.contentWidth()) }
             item {
                 Column(Modifier.contentWidth().padding(top = 8.dp)) {
@@ -174,6 +186,8 @@ fun TodayScreen(
                     }
                 }
             }
+            // Overall progress comes after today's work: useful, but not the first thing to see.
+            item { PlanCard(state, plan.options.totalDays, Modifier.contentWidth().padding(top = 8.dp)) }
             val upcoming = state.upcoming(5)
             if (upcoming.isNotEmpty() && !state.finished) {
                 item {
@@ -215,14 +229,44 @@ fun TodayScreen(
     }
 }
 
+/** One clear next step: what it is, how long, a Start button, and the current streak. */
+@Composable
+private fun NextCard(task: Task, streak: Int, onStart: (Task) -> Unit, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    AppCard(modifier, outline = scheme.primary) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(Res.string.today_up_next),
+                style = MaterialTheme.typography.labelLarge,
+                color = scheme.primary,
+                modifier = Modifier.weight(1f),
+            )
+            if (streak > 0) {
+                // The flame and the words carry it; colour only adds to it.
+                IconText(
+                    Res.drawable.ic_local_fire_department_fill1,
+                    stringResource(Res.string.today_streak, streak),
+                    color = AppTheme.colors.medium,
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(taskTitle(task), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(4.dp))
+        IconText(taskIcon(task), stringResource(Res.string.task_kind_minutes, taskKindLabel(task), task.minutes))
+        Spacer(Modifier.height(Space.edge))
+        PrimaryButton(stringResource(Res.string.today_start), { onStart(task) }, Modifier.fillMaxWidth(), icon = Res.drawable.ic_play_arrow_fill1)
+    }
+}
+
 /** Where you are: a ring with the percentage, the day, and the count in words. */
 @Composable
 private fun PlanCard(state: StudyState, totalDays: Int, modifier: Modifier) {
     val fraction = if (state.totalTasks == 0) 0f else state.doneTasks.toFloat() / state.totalTasks
     AppCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ProgressRing(fraction, size = 72.dp, stroke = 7.dp) {
-                Text(stringResource(Res.string.percent, (fraction * 100).toInt()), style = MaterialTheme.typography.titleMedium)
+            ProgressRing(fraction, size = 56.dp, stroke = 6.dp) {
+                Text(stringResource(Res.string.percent, (fraction * 100).toInt()), style = MaterialTheme.typography.labelLarge)
             }
             Spacer(Modifier.width(Space.edge))
             Column(Modifier.weight(1f)) {
@@ -232,10 +276,10 @@ private fun PlanCard(state: StudyState, totalDays: Int, modifier: Modifier) {
                         state.offset < 0 && start != null -> stringResource(Res.string.today_starts_on, formatWeekdayDate(start))
                         else -> stringResource(Res.string.today_day_of, minOf(state.offset + 1, totalDays), totalDays)
                     },
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { heading() },
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     stringResource(Res.string.today_progress, state.doneTasks, state.totalTasks),
                     style = MaterialTheme.typography.bodyMedium,
@@ -278,9 +322,20 @@ private fun TodayWork(state: StudyState, visualiserFor: (Task) -> String?, hasCo
             day.kind == DayKind.REVISION -> CardText(stringResource(Res.string.today_revision))
             day.kind == DayKind.CATCH_UP -> CardText(stringResource(Res.string.today_catch_up))
             else -> {
-                day.tasks.forEachIndexed { index, task ->
+                // Ready tasks first. Unwritten ones follow as their own group, clearly marked, so
+                // day one doesn't look like it's all "coming soon" work.
+                val (ready, soon) = day.tasks.partition(hasContent)
+                ready.forEachIndexed { index, task ->
                     if (index > 0) RowDivider(inset = 60.dp)
-                    TaskRow(task, task.id in state.done, visualiserFor(task), hasContent(task), actions)
+                    TaskRow(task, task.id in state.done, visualiserFor(task), hasContent = true, actions = actions)
+                }
+                if (soon.isNotEmpty()) {
+                    if (ready.isNotEmpty()) RowDivider()
+                    SoonHeader()
+                    soon.forEach { task ->
+                        RowDivider(inset = 60.dp)
+                        TaskRow(task, task.id in state.done, visualiser = null, hasContent = false, actions = actions)
+                    }
                 }
                 if (day.tasks.all { it.id in state.done }) {
                     RowDivider()
@@ -291,19 +346,33 @@ private fun TodayWork(state: StudyState, visualiserFor: (Task) -> String?, hasCo
     }
 }
 
+/** Heads the group of tasks whose lessons are still being written, and says what to do. */
+@Composable
+private fun SoonHeader() {
+    val scheme = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().padding(start = Space.edge, end = Space.edge, top = 14.dp, bottom = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(Res.string.today_soon_title), style = MaterialTheme.typography.titleSmall)
+            Badge(stringResource(Res.string.lesson_soon), scheme.surfaceContainerHigh, scheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(stringResource(Res.string.today_soon_body), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+    }
+}
+
 @Composable
 private fun CardText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(Space.edge))
 }
 
 /**
- * A task: the round toggle ticks it; the rest of the row opens it (its topic at the right tab, or
- * the problem). Unit tests have no screen yet, so their row only ticks.
+ * A task: the round toggle ticks it; the rest of the row opens it (its topic at the right step,
+ * or the problem). Tasks without content yet (and unit tests, which have no screen) only tick.
  */
 @Composable
 private fun TaskRow(task: Task, done: Boolean, visualiser: String?, hasContent: Boolean, actions: TodayActions) {
     val title = taskTitle(task)
-    val opens = task is LessonTask
+    val opens = task is LessonTask && hasContent
     val rowModifier = if (opens) {
         Modifier.clickable(role = Role.Button, onClickLabel = stringResource(Res.string.topic_open, title)) { actions.openTask(task) }
     } else {
@@ -320,16 +389,13 @@ private fun TaskRow(task: Task, done: Boolean, visualiser: String?, hasContent: 
                 title,
                 style = MaterialTheme.typography.bodyLarge,
                 textDecoration = if (done) TextDecoration.LineThrough else null,
-                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                color = if (done || !hasContent) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(2.dp))
             IconText(
                 taskIcon(task),
-                stringResource(
-                    if (hasContent) Res.string.task_kind_minutes else Res.string.task_kind_minutes_soon,
-                    taskKindLabel(task),
-                    task.minutes,
-                ),
+                // "Coming soon" is said once, in the group's header, not on every row.
+                stringResource(Res.string.task_kind_minutes, taskKindLabel(task), task.minutes),
             )
         }
         when {
@@ -356,11 +422,11 @@ private fun UpcomingRow(state: StudyState, day: PlanDay) {
 private fun TodayPreview() = AppTheme {
     val plan = PlanGenerator.generate(DsaCurriculum.curriculum, PlanOptions.of(Duration.SIX_MONTHS))
     val state = StudyState(plan = plan, start = LocalDate(2026, 12, 1), today = LocalDate(2026, 12, 4), done = setOf("course.theory"))
-    Surface { TodayScreen(state, { null }, { false }, TodayActions({}, {}, {}, {}, {}, {}, {})) }
+    Surface { TodayScreen(state, { null }, { false }, TodayActions({}, {}, {}, {}, {}, {}, {}, {})) }
 }
 
 @Preview
 @Composable
 private fun TodayEmptyPreview() = AppTheme {
-    Surface { TodayScreen(StudyState(today = LocalDate(2026, 12, 4)), { null }, { false }, TodayActions({}, {}, {}, {}, {}, {}, {})) }
+    Surface { TodayScreen(StudyState(today = LocalDate(2026, 12, 4)), { null }, { false }, TodayActions({}, {}, {}, {}, {}, {}, {}, {})) }
 }

@@ -50,5 +50,7 @@ Bubble sort works like this. Watch how many comparisons it needs, even for six v
 *3n + 5* steps is still **O(n)**, and *n² + n* is **O(n²)**. For large *n*, the biggest term
 decides the growth.
 
+::diagram{name=growth}
+
 - O(1) < O(log n) < O(n) < O(n log n) < O(n²)
 - Big-O usually describes the **worst case**, unless we say otherwise.

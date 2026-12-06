@@ -155,4 +155,21 @@ class LessonParserTest {
     fun windowsLineEndingsWork() {
         assertEquals(listOf(Block.Paragraph(listOf(Run("a b")))), clean("# T\r\na\r\nb").cards[0].blocks)
     }
+
+    @Test
+    fun diagramsAreReadByName() {
+        val result = LessonParser.parse("# T\n::diagram{name=growth}\n\n::diagram{name=topic_steps}")
+        assertEquals(emptyList(), result.issues)
+        assertEquals(
+            listOf(Block.Diagram(DiagramKind.GROWTH), Block.Diagram(DiagramKind.TOPIC_STEPS)),
+            result.doc.cards.single().blocks,
+        )
+    }
+
+    @Test
+    fun unknownDiagramsAreReported() {
+        val result = LessonParser.parse("# T\n::diagram{name=nope}\n\n::diagram{size=2}\n\nText.")
+        assertEquals(listOf(2, 4, 4), result.issues.map { it.line })
+        assertEquals(listOf<Block>(Block.Paragraph(listOf(Run("Text.")))), result.doc.cards.single().blocks)
+    }
 }

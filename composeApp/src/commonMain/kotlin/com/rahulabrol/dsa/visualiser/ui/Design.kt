@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -54,6 +53,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -98,7 +98,7 @@ fun AppIcon(
 /**
  * The frame of every screen: a top bar and the content below it.
  *
- * @param title shown large on top-level screens ([largeTitle]); it shrinks into the bar on scroll.
+ * @param title shown big and bold on top-level screens ([largeTitle]), level with the actions.
  * @param collapsedTitle on detail screens, a title that fades into the bar once the page scrolls
  *   under it (the page itself shows the big heading).
  */
@@ -119,13 +119,24 @@ fun AppScaffold(
     )
     val navigation: @Composable () -> Unit = { if (onBack != null) BackButton(onBack) }
     if (largeTitle) {
-        val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        // One row: a bold title level with the actions. Material's two-row "medium" bar left an
+        // empty row (about 56dp) above the title on every tab, wasted space on a small phone.
+        val scroll = TopAppBarDefaults.pinnedScrollBehavior()
         Scaffold(
             modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                MediumTopAppBar(
-                    title = { Text(title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() }) },
+                TopAppBar(
+                    title = {
+                        Text(
+                            title.orEmpty(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                    },
                     navigationIcon = navigation,
                     actions = actions,
                     colors = colors,

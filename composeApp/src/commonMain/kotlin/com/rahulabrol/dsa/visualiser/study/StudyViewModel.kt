@@ -94,6 +94,17 @@ data class StudyState(
 
     fun dateOf(dayOffset: Int): LocalDate? = start?.plus(dayOffset, DateTimeUnit.DAY)
 
+    /**
+     * Today's first unfinished task that can be opened now ([hasContent]), for the "Up next"
+     * card; `null` before the plan starts, on rest, revision and catch-up days, or when nothing
+     * ready is left today.
+     */
+    fun nextTask(hasContent: (Task) -> Boolean): Task? {
+        val day = todayPlan ?: return null
+        if (offset < 0 || finished || day.kind != DayKind.STUDY) return null
+        return day.tasks.firstOrNull { it.id !in done && hasContent(it) }
+    }
+
     val calendar: StudyCalendar
         get() = StudyCalendar.of(plan, start?.toEpochDays()?.toLong(), today.toEpochDays().toLong(), doneOn)
 }

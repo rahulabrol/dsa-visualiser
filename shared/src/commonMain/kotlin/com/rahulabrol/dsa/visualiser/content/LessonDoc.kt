@@ -34,10 +34,30 @@ sealed interface Block {
     /** `::visual{algo=bubble_sort input=5,1,4,2}`: a live mini visualiser. */
     data class Visual(val algorithm: String, val input: List<Int>?) : Block
 
+    /** `::diagram{name=growth}`: a small drawn figure the app knows how to draw. */
+    data class Diagram(val diagram: DiagramKind) : Block
+
     fun flatten(): List<Block> = if (this is Callout) listOf(this) + blocks.flatMap { it.flatten() } else listOf(this)
 }
 
 enum class CalloutKind { NOTE, TIP, WARNING }
+
+/**
+ * The figures `::diagram{name=...}` can show, by [id]. Each is drawn by the app (labels come from
+ * string resources), so a lesson stays plain text and still gets a picture.
+ */
+enum class DiagramKind(val id: String) {
+    /** Learn → Watch → Practise → Solve, the four steps of every topic. */
+    TOPIC_STEPS("topic_steps"),
+
+    /** How O(1), O(log n), O(n), O(n log n) and O(n²) grow as n grows. */
+    GROWTH("growth"),
+    ;
+
+    companion object {
+        fun of(id: String): DiagramKind? = entries.firstOrNull { it.id == id }
+    }
+}
 
 /** A problem found while parsing, with its 1-based line number. */
 data class ParseIssue(val line: Int, val message: String)

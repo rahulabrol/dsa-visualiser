@@ -308,7 +308,9 @@
 
     <!-- Topic -->
     <string name="topic_unit">Unit %1$d · %2$s</string>
-    <string name="topic_total">About %1$d min in all</string>
+    <string name="topic_steps_done">%1$d of %2$d steps done</string>
+    <string name="step_up_next">Up next</string>
+    <string name="lesson_soon">Coming soon</string>
     <string name="topic_before">Before this</string>
     <string name="topic_open">Open %1$s</string>
     <string name="step_learn">Learn</string>
@@ -320,7 +322,6 @@
     <string name="step_watch_about">See the algorithm run step by step, with its pseudocode.</string>
     <string name="step_practise_about">Quick checks: predict the next step, pick the complexity, dry-run the code.</string>
     <string name="step_solve_about">Coding problems with hints, an explained approach and solutions.</string>
-    <string name="lesson_coming_soon">This lesson is still being written. Mark it done once you have covered the topic from your notes or a book.</string>
     <string name="lesson_open_visualiser">Open the visualiser</string>
     <string name="lesson_mark_done">Mark as done</string>
     <string name="lesson_done">Done</string>
@@ -385,13 +386,17 @@
     <string name="today_empty_body">Pick 1, 3, 6 or 12 months and get a day-by-day plan of lessons, visualisers and problems. Everything works offline.</string>
     <string name="today_empty_action">Choose a plan</string>
     <string name="today_work">Today's work</string>
+    <string name="today_up_next">Up next</string>
+    <string name="today_start">Start</string>
+    <string name="today_streak">%1$d-day streak</string>
+    <string name="today_soon_title">Not written yet</string>
+    <string name="today_soon_body">These lessons are still being written. If you study the topic from a book or your notes, tick it off.</string>
     <string name="task_kind_theory">Learn</string>
     <string name="task_kind_visual">Watch</string>
     <string name="task_kind_practice">Practise</string>
     <string name="task_kind_problem">Solve</string>
     <string name="task_kind_unit_test">Unit test</string>
     <string name="task_kind_minutes">%1$s · %2$d min</string>
-    <string name="task_kind_minutes_soon">%1$s · %2$d min · coming soon</string>
     <string name="action_watch_named">Watch %1$s run</string>
     <string name="roadmap_current">You're here</string>
     <string name="roadmap_unit_meta">%1$d topics · %2$d of %3$d lessons done</string>
@@ -515,4 +520,9 @@
     <string name="welcome_free_body">No ads, no login, no tracking. Everything works without internet.</string>
     <string name="welcome_choose_plan">Choose a plan</string>
     <string name="welcome_explore">Look around first</string>
+    <!-- Lesson diagrams (::diagram{name=...}) -->
+    <string name="diagram_topic_steps_description">The four steps of a topic: %1$s, then %2$s, then %3$s, then %4$s.</string>
+    <string name="diagram_growth_x">n (input size)</string>
+    <string name="diagram_growth_y">steps</string>
+    <string name="diagram_growth_description">Chart of steps against input size n. O(1) stays flat, O(log n) grows slowly, O(n) grows in a straight line, O(n log n) a little faster, and O(n²) fastest of all.</string>
 </resources>

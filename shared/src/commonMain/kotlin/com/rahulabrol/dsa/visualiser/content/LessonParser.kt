@@ -12,6 +12,7 @@ package com.rahulabrol.dsa.visualiser.content
  * ```kotlin ... ```           fenced code, kept exactly as written
  * :::note / :::tip / :::warning ... :::     a boxed aside (no cards or callouts inside)
  * ::visual{algo=bubble_sort input=5,1,4,2}  a live visualiser (input optional)
+ * ::diagram{name=growth}      a drawn figure, one of [DiagramKind]
  * ---                         starts the next card
  * ```
  * A backslash escapes the next character (`\*` is a literal star).
@@ -137,7 +138,8 @@ object LessonParser {
             val line = i
             val text = lines[i++].trim()
             val match = DIRECTIVE.matchEntire(text)
-            if (match == null || match.groupValues[1] != "visual") {
+            val name = match?.groupValues?.get(1)
+            if (match == null || (name != "visual" && name != "diagram")) {
                 issue(line, "unknown directive '$text'")
                 return null
             }
@@ -145,6 +147,12 @@ object LessonParser {
                 val key = pair.substringBefore("=")
                 if ("=" !in pair) issue(line, "attribute '$pair' needs a value")
                 key to pair.substringAfter("=", "")
+            }
+            if (name == "diagram") {
+                attributes.keys.filter { it != "name" }.forEach { issue(line, "unknown attribute '$it'") }
+                val kind = attributes["name"]?.let(DiagramKind::of)
+                if (kind == null) issue(line, "::diagram needs name=<one of ${DiagramKind.entries.joinToString { it.id }}>")
+                return kind?.let { Block.Diagram(it) }
             }
             attributes.keys.filter { it !in VISUAL_KEYS }.forEach { issue(line, "unknown attribute '$it'") }
             val algorithm = attributes["algo"]

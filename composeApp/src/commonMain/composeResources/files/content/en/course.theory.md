@@ -8,6 +8,8 @@ Every topic works the same way, in the same order:
 3. **Practise**: quick checks, so you find out what you missed.
 4. **Solve**: coding problems, from easy to hard.
 
+::diagram{name=topic_steps}
+
 ---
 
 ## Watch actively

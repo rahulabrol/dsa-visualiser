@@ -1,6 +1,21 @@
 package com.rahulabrol.dsa.visualiser.topic
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import com.rahulabrol.dsa.visualiser.study.Tier
+import com.rahulabrol.dsa.visualiser.ui.Badge
+import org.jetbrains.compose.resources.DrawableResource
+import visualiser.composeapp.generated.resources.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,17 +34,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -63,41 +71,6 @@ import com.rahulabrol.dsa.visualiser.ui.contentWidth
 import com.rahulabrol.dsa.visualiser.ui.ratingLabel
 import com.rahulabrol.dsa.visualiser.visualiser.textOf
 import org.jetbrains.compose.resources.stringResource
-import visualiser.composeapp.generated.resources.Res
-import visualiser.composeapp.generated.resources.ic_check
-import visualiser.composeapp.generated.resources.ic_check_circle_fill1
-import visualiser.composeapp.generated.resources.ic_chevron_right
-import visualiser.composeapp.generated.resources.ic_menu_book
-import visualiser.composeapp.generated.resources.ic_play_arrow_fill1
-import visualiser.composeapp.generated.resources.ic_schedule
-import visualiser.composeapp.generated.resources.lesson_coming_soon
-import visualiser.composeapp.generated.resources.lesson_done
-import visualiser.composeapp.generated.resources.lesson_mark_done
-import visualiser.composeapp.generated.resources.lesson_open_visualiser
-import visualiser.composeapp.generated.resources.lesson_read
-import visualiser.composeapp.generated.resources.lesson_read_again
-import visualiser.composeapp.generated.resources.problem_extra_about
-import visualiser.composeapp.generated.resources.problem_extra_minutes
-import visualiser.composeapp.generated.resources.problem_n
-import visualiser.composeapp.generated.resources.problem_open
-import visualiser.composeapp.generated.resources.problem_rated_minutes
-import visualiser.composeapp.generated.resources.task_coming_soon
-import visualiser.composeapp.generated.resources.solve_progress
-import visualiser.composeapp.generated.resources.step_complete
-import visualiser.composeapp.generated.resources.step_learn
-import visualiser.composeapp.generated.resources.step_learn_about
-import visualiser.composeapp.generated.resources.step_practise
-import visualiser.composeapp.generated.resources.step_practise_about
-import visualiser.composeapp.generated.resources.step_solve
-import visualiser.composeapp.generated.resources.step_solve_about
-import visualiser.composeapp.generated.resources.step_watch
-import visualiser.composeapp.generated.resources.step_watch_about
-import visualiser.composeapp.generated.resources.task_mark_done
-import visualiser.composeapp.generated.resources.task_minutes
-import visualiser.composeapp.generated.resources.topic_before
-import visualiser.composeapp.generated.resources.topic_open
-import visualiser.composeapp.generated.resources.topic_total
-import visualiser.composeapp.generated.resources.topic_unit
 
 class TopicActions(
     val toggleDone: (lessonId: String) -> Unit,
@@ -109,13 +82,15 @@ class TopicActions(
 )
 
 /**
- * One topic as four tabs: Learn → Watch → Practise → Solve. Each tab says what the step is for,
- * lists its lessons with done ticks, and opens content where it exists.
+ * One topic on one page: a header, then its four steps (Learn → Watch → Practise → Solve) down a
+ * path, each with its time, status and actions, so the whole topic reads at a glance. The step
+ * to do next is outlined and labelled "Up next".
  *
  * @param visualiser the algorithm this topic's Watch step opens, if it exists yet.
  * @param readable lesson ids that have written content to open in the reader or problem screen.
  * @param ratings self-ratings of this topic's problems, shown in the Solve list.
- * @param initialStep the tab to open on; defaults to the first one with work left.
+ * @param initialStep the step to scroll to (e.g. from a Today task); defaults to the first one
+ *   with work left.
  */
 @Composable
 fun TopicScreen(
@@ -129,48 +104,34 @@ fun TopicScreen(
     actions: TopicActions,
 ) {
     val topic = progress.topic
-    var selected by rememberSaveable(topic.id) { mutableStateOf(initialStep ?: progress.firstOpenStep) }
+    val upNext = progress.firstOpenStep.takeUnless { TopicStep.entries.all(progress::isComplete) }
+    val focus = initialStep ?: upNext
+    val requesters = remember(topic.id) { TopicStep.entries.associateWith { BringIntoViewRequester() } }
+    LaunchedEffect(topic.id) {
+        if (focus != null && focus != TopicStep.LEARN) requesters.getValue(focus).bringIntoView()
+    }
 
     AppScaffold(onBack = actions.back, collapsedTitle = textOf(topic.titleKey)) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(Modifier.contentWidth()) {
+            Column(Modifier.contentWidth().padding(horizontal = Space.edge)) {
                 Header(progress, unitNumber, unitTitleKey, actions.openTopic)
-                // Scrollable so labels never truncate at 360dp or large font scales.
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = selected.ordinal,
-                    edgePadding = Space.edge,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) },
-                    modifier = Modifier.padding(top = 16.dp),
-                ) {
-                    TopicStep.entries.forEach { step ->
-                        StepTab(step, step == selected, progress.isComplete(step)) { selected = step }
-                    }
-                }
-                Crossfade(selected, label = "step") { step ->
-                    Column(Modifier.padding(Space.edge), verticalArrangement = Arrangement.spacedBy(Space.gap)) {
-                        Text(
-                            stringResource(stepAbout(step)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (step == TopicStep.SOLVE) {
-                            SolveList(progress.items(step), readable, ratings, actions)
-                        } else {
-                            progress.items(step).forEach { item ->
-                                LessonCard(
-                                    step = step,
-                                    item = item,
-                                    visualiser = if (step == TopicStep.WATCH) visualiser else null,
-                                    readable = item.lesson.id in readable,
-                                    actions = actions,
-                                )
-                            }
-                        }
-                    }
+                Spacer(Modifier.height(Space.section))
+                TopicStep.entries.forEachIndexed { index, step ->
+                    StepNode(
+                        number = index + 1,
+                        step = step,
+                        progress = progress,
+                        isLast = index == TopicStep.entries.lastIndex,
+                        upNext = step == upNext,
+                        visualiser = if (step == TopicStep.WATCH) visualiser else null,
+                        readable = readable,
+                        ratings = ratings,
+                        actions = actions,
+                        modifier = Modifier.bringIntoViewRequester(requesters.getValue(step)),
+                    )
                 }
                 Spacer(Modifier.height(Space.section))
             }
@@ -182,7 +143,7 @@ fun TopicScreen(
 @Composable
 private fun Header(progress: TopicProgress, unitNumber: Int, unitTitleKey: String, openTopic: (String) -> Unit) {
     val topic = progress.topic
-    Column(Modifier.padding(horizontal = Space.edge)) {
+    Column {
         Text(
             stringResource(Res.string.topic_unit, unitNumber, textOf(unitTitleKey)),
             style = MaterialTheme.typography.labelLarge,
@@ -190,14 +151,21 @@ private fun Header(progress: TopicProgress, unitNumber: Int, unitTitleKey: Strin
         )
         Text(
             textOf(topic.titleKey),
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(top = 4.dp).semantics { heading() },
         )
-        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            TierPill(topic.tier)
-            Spacer(Modifier.width(12.dp))
-            IconText(Res.drawable.ic_schedule, stringResource(Res.string.topic_total, topic.lessons.sumOf { it.minutes }))
+        val steps = TopicStep.entries
+        val doneSteps = steps.count(progress::isComplete)
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (topic.tier != Tier.CORE) TierPill(topic.tier)
+            Text(
+                stringResource(Res.string.topic_steps_done, doneSteps, steps.size),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+        Spacer(Modifier.height(8.dp))
+        ProgressBar(doneSteps.toFloat() / steps.size, color = AppTheme.colors.success, height = 6.dp)
         if (topic.prerequisites.isNotEmpty()) {
             Text(
                 stringResource(Res.string.topic_before),
@@ -223,62 +191,107 @@ private fun Header(progress: TopicProgress, unitNumber: Int, unitTitleKey: Strin
     }
 }
 
+/**
+ * One step: its stop on the path (number, or a tick once complete) and a card with what the step
+ * is, its time and status, and its actions. Solve lists the problems inside the card.
+ */
 @Composable
-private fun StepTab(step: TopicStep, selected: Boolean, complete: Boolean, onClick: () -> Unit) {
-    val label = stringResource(stepLabel(step))
-    val described = if (complete) stringResource(Res.string.step_complete, label) else label
-    Tab(
-        selected = selected,
-        onClick = onClick,
-        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.semantics { contentDescription = described },
-        text = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // A tick, not just colour, marks a finished step.
-                if (complete) {
-                    AppIcon(Res.drawable.ic_check_circle_fill1, null, size = 16.dp, tint = AppTheme.colors.success)
-                    Spacer(Modifier.width(6.dp))
+private fun StepNode(
+    number: Int,
+    step: TopicStep,
+    progress: TopicProgress,
+    isLast: Boolean,
+    upNext: Boolean,
+    visualiser: String?,
+    readable: Set<String>,
+    ratings: Map<String, Rating>,
+    actions: TopicActions,
+    modifier: Modifier,
+) {
+    val complete = progress.isComplete(step)
+    val items = progress.items(step)
+    val scheme = MaterialTheme.colorScheme
+    val rail = scheme.outlineVariant
+    Row(modifier.height(IntrinsicSize.Min)) {
+        Box(Modifier.width(32.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Canvas(Modifier.fillMaxSize()) {
+                val x = size.width / 2
+                if (!isLast) drawLine(rail, Offset(x, 30.dp.toPx()), Offset(x, size.height), 2.dp.toPx())
+            }
+            Surface(
+                Modifier.padding(top = 14.dp).size(30.dp),
+                shape = CircleShape,
+                color = when {
+                    complete -> AppTheme.colors.success
+                    upNext -> scheme.primary
+                    else -> scheme.surfaceContainerHigh
+                },
+                contentColor = if (complete || upNext) scheme.surface else scheme.onSurfaceVariant,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    // A tick, not just colour, marks a finished step.
+                    if (complete) AppIcon(Res.drawable.ic_check, stringResource(Res.string.step_complete, stringResource(stepLabel(step))), size = 18.dp)
+                    else Text(number.toString(), style = MaterialTheme.typography.labelLarge)
                 }
-                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-            }
-        },
-    )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun LessonCard(step: TopicStep, item: LessonItem, visualiser: String?, readable: Boolean, actions: TopicActions) {
-    AppCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
-                AppIcon(kindIcon(item.lesson.kind), null, Modifier.padding(10.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(stepLabel(step)), style = MaterialTheme.typography.titleMedium)
-                IconText(Res.drawable.ic_schedule, stringResource(Res.string.task_minutes, item.lesson.minutes))
-            }
-            if (item.done) {
-                AppIcon(Res.drawable.ic_check_circle_fill1, stringResource(Res.string.lesson_done), tint = AppTheme.colors.success)
             }
         }
-        Spacer(Modifier.height(Space.gap))
-        if (visualiser == null && !readable) {
-            Text(stringResource(Res.string.lesson_coming_soon), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AppCard(
+            Modifier.weight(1f).padding(start = 10.dp, bottom = Space.gap),
+            padding = PaddingValues(start = Space.edge, end = Space.edge, top = 14.dp, bottom = if (step == TopicStep.SOLVE) 4.dp else Space.edge),
+            outline = if (upNext) scheme.primary else null,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AppIcon(kindIcon(step.kind), null, size = 20.dp, tint = scheme.primary)
+                Text(stringResource(stepLabel(step)), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                if (upNext) Badge(stringResource(Res.string.step_up_next), scheme.primary, scheme.onPrimary)
+                Spacer(Modifier.weight(1f))
+                if (step != TopicStep.SOLVE) {
+                    val minutes = items.filter { it.inPlan != false }.sumOf { it.lesson.minutes }
+                    IconText(Res.drawable.ic_schedule, stringResource(Res.string.task_minutes, minutes))
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(stringResource(stepAbout(step)), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
             Spacer(Modifier.height(Space.gap))
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            when {
-                visualiser != null -> PrimaryButton(stringResource(Res.string.lesson_open_visualiser), { actions.watch(visualiser) }, icon = Res.drawable.ic_play_arrow_fill1)
-                readable -> PrimaryButton(
-                    stringResource(if (item.done) Res.string.lesson_read_again else Res.string.lesson_read),
-                    { actions.read(item.lesson.id) },
-                    icon = Res.drawable.ic_menu_book,
-                )
+            if (step == TopicStep.SOLVE) {
+                SolveList(items, readable, ratings, actions)
+            } else {
+                items.forEach { item -> LessonActions(item, visualiser, item.lesson.id in readable, primary = upNext, actions = actions) }
             }
-            DoneButton(item.done) { actions.toggleDone(item.lesson.id) }
         }
     }
+}
+
+/** What a learner can do with one lesson: open it (or see it's coming soon) and tick it off. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LessonActions(item: LessonItem, visualiser: String?, readable: Boolean, primary: Boolean, actions: TopicActions) {
+    val hasContent = visualiser != null || readable
+    if (!hasContent) {
+        val scheme = MaterialTheme.colorScheme
+        Badge(stringResource(Res.string.lesson_soon), scheme.surfaceContainerHigh, scheme.onSurfaceVariant)
+        Spacer(Modifier.height(8.dp))
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val open: (@Composable () -> Unit)? = when {
+            visualiser != null -> {
+                { OpenButton(stringResource(Res.string.lesson_open_visualiser), Res.drawable.ic_play_arrow_fill1, primary) { actions.watch(visualiser) } }
+            }
+            readable -> {
+                val label = stringResource(if (item.done) Res.string.lesson_read_again else Res.string.lesson_read)
+                ({ OpenButton(label, Res.drawable.ic_menu_book, primary && !item.done) { actions.read(item.lesson.id) } })
+            }
+            else -> null
+        }
+        open?.invoke()
+        DoneButton(item.done) { actions.toggleDone(item.lesson.id) }
+    }
+}
+
+/** The step to do next gets the one filled button on the page; the rest are quieter. */
+@Composable
+private fun OpenButton(text: String, icon: DrawableResource, primary: Boolean, onClick: () -> Unit) {
+    if (primary) PrimaryButton(text, onClick, icon = icon) else TonalButton(text, onClick, icon = icon)
 }
 
 @Composable
@@ -296,7 +309,7 @@ private fun DoneButton(done: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SolveList(items: List<LessonItem>, readable: Set<String>, ratings: Map<String, Rating>, actions: TopicActions) {
+private fun ColumnScope.SolveList(items: List<LessonItem>, readable: Set<String>, ratings: Map<String, Rating>, actions: TopicActions) {
     val planned = items.filter { it.inPlan != false }
     Column {
         Text(
@@ -306,17 +319,21 @@ private fun SolveList(items: List<LessonItem>, readable: Set<String>, ratings: M
         Spacer(Modifier.height(8.dp))
         ProgressBar(planned.count { it.done }.toFloat() / planned.size.coerceAtLeast(1), color = AppTheme.colors.success, height = 6.dp)
     }
-    AppCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
-        items.forEachIndexed { index, item ->
-            if (index > 0) RowDivider(inset = 60.dp)
+    Spacer(Modifier.height(Space.gap))
+    // Inside the Solve card already: rows run edge to edge of it, no card within a card.
+    Column {
+        items.forEach { item ->
+            RowDivider()
             ProblemRow(item, item.lesson.id in readable, ratings[item.lesson.id], actions)
         }
     }
     if (items.any { it.inPlan == false }) {
+        RowDivider()
         Text(
             stringResource(Res.string.problem_extra_about),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = Space.gap),
         )
     }
 }
@@ -344,7 +361,7 @@ private fun ProblemRow(item: LessonItem, readable: Boolean, rating: Rating?, act
         Modifier
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).then(rowAction).padding(start = 6.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).then(rowAction),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DoneToggle(item.done, { actions.toggleDone(item.lesson.id) }, stringResource(Res.string.task_mark_done, title))
@@ -358,7 +375,8 @@ private fun ProblemRow(item: LessonItem, readable: Boolean, rating: Rating?, act
             )
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        TierPill(item.lesson.tier)
+        // "Extra practice" already says the plan left it out; the tier label would repeat that.
+        if (item.lesson.tier != Tier.CORE && item.inPlan != false) TierPill(item.lesson.tier)
         if (readable) {
             AppIcon(Res.drawable.ic_chevron_right, null, Modifier.padding(start = 4.dp), tint = MaterialTheme.colorScheme.outline)
         } else {
