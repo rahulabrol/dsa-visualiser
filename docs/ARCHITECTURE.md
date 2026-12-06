@@ -218,8 +218,14 @@ One short, useful aside.
 
 ::visual{algo=bubble_sort input=5,1,4,2}   ← a live visualiser; no spaces in input
 
+::diagram{name=growth}             ← a drawn figure: growth or topic_steps (DiagramKind)
+
 ---                                ← starts the next card
 ````
+
+A new diagram is a `DiagramKind` entry in `shared` plus a composable in
+`ui/blocks/Diagrams.kt`. Its labels come from string resources, and it must read without colour
+(dash patterns, names next to lines, a content description).
 
 **Content rules**
 - One idea per card, and roughly a sentence per point.
