@@ -14,6 +14,9 @@ sealed interface Screen {
     data object Progress : Screen
 
     data object Setup : Screen
+
+    /** One roadmap's units and topics, opened from the Roadmap tab's list. */
+    data class CourseRoadmap(val roadmapId: String) : Screen
     data class Visualiser(val algorithmId: String) : Screen
 
     /** @property step the tab to open on, or `null` for the first one with work left. */

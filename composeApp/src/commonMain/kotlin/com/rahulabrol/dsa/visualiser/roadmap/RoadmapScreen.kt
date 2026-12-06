@@ -80,7 +80,8 @@ import visualiser.composeapp.generated.resources.topic_done
 import visualiser.composeapp.generated.resources.topic_open
 
 /**
- * The whole course as a path of units, explorable before committing to a plan.
+ * One roadmap (so far only DSA) as a path of units, explorable before committing to a plan.
+ * Opened from [RoadmapsScreen].
  *
  * @param done finished lesson ids, for each unit's progress and topic ticks.
  * @param onStart shown as an invitation when the learner has no plan yet.
@@ -92,10 +93,10 @@ fun RoadmapScreen(
     onWatch: (algorithmId: String) -> Unit,
     onOpenTopic: (topicId: String) -> Unit,
     onStart: (() -> Unit)?,
-    tabBar: @Composable () -> Unit = {},
+    onBack: () -> Unit,
 ) {
     var expanded by rememberSaveable { mutableStateOf(setOf(curriculum.units.first().id)) }
-    AppScaffold(title = stringResource(Res.string.roadmap_title), largeTitle = true, bottomBar = tabBar) { padding ->
+    AppScaffold(title = stringResource(Res.string.roadmap_title), onBack = onBack) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -256,5 +257,5 @@ private fun TopicRow(topic: Topic, complete: Boolean, onWatch: (String) -> Unit,
 @Preview
 @Composable
 private fun RoadmapPreview() = AppTheme {
-    Surface { RoadmapScreen(DsaCurriculum.curriculum, setOf("course.theory"), onWatch = {}, onOpenTopic = {}, onStart = {}) }
+    Surface { RoadmapScreen(DsaCurriculum.curriculum, setOf("course.theory"), onWatch = {}, onOpenTopic = {}, onStart = {}, onBack = {}) }
 }

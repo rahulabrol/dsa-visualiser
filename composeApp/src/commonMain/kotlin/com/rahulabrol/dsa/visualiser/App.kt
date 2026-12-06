@@ -31,6 +31,8 @@ import com.rahulabrol.dsa.visualiser.plan.PlanSetupScreen
 import com.rahulabrol.dsa.visualiser.plan.SetupActions
 import com.rahulabrol.dsa.visualiser.player.PlayerViewModel
 import com.rahulabrol.dsa.visualiser.roadmap.RoadmapScreen
+import com.rahulabrol.dsa.visualiser.roadmap.RoadmapsScreen
+import com.rahulabrol.dsa.visualiser.study.RoadmapCatalog
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
 import com.rahulabrol.dsa.visualiser.study.LessonKind
 import com.rahulabrol.dsa.visualiser.study.LessonTask
@@ -117,14 +119,25 @@ fun App(container: AppContainer = remember { AppContainer() }) {
 
             NavHost(navigator) { screen ->
                 when (screen) {
-                    Screen.Roadmap -> RoadmapScreen(
-                        curriculum = DsaCurriculum.curriculum,
+                    Screen.Roadmap -> RoadmapsScreen(
+                        roadmaps = RoadmapCatalog.all,
                         done = state.done,
-                        onWatch = watch,
-                        onOpenTopic = openTopic,
-                        onStart = if (state.plan == null) openSetup else null,
+                        onOpen = { id -> navigator.push(Screen.CourseRoadmap(id)) },
                         tabBar = tabBar,
                     )
+                    is Screen.CourseRoadmap -> {
+                        val curriculum = RoadmapCatalog[screen.roadmapId]?.curriculum
+                        if (curriculum != null) {
+                            RoadmapScreen(
+                                curriculum = curriculum,
+                                done = state.done,
+                                onWatch = watch,
+                                onOpenTopic = openTopic,
+                                onStart = if (state.plan == null) openSetup else null,
+                                onBack = { navigator.pop() },
+                            )
+                        }
+                    }
                     Screen.Progress -> ProgressScreen(
                         summary = ProgressSummary.of(DsaCurriculum.curriculum, state.done, state.ratings, state.plan?.tasks?.map { it.id }?.toSet()),
                         calendar = state.calendar,

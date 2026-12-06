@@ -3,6 +3,7 @@ package com.rahulabrol.dsa.visualiser.visualiser
 import com.rahulabrol.dsa.visualiser.algorithms.AlgorithmCatalog
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
 import com.rahulabrol.dsa.visualiser.study.DsaCurriculum
+import com.rahulabrol.dsa.visualiser.study.RoadmapCatalog
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -37,4 +38,9 @@ class StringKeysTest {
         keys.forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
     }
 
+    @Test
+    fun roadmapTextsExist() = RoadmapCatalog.all.forEach { roadmap ->
+        listOf(roadmap.titleKey, roadmap.summaryKey, roadmap.shortKey)
+            .forEach { assertTrue(it in Res.allStringResources, "missing string resource '$it'") }
+    }
 }

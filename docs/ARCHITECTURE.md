@@ -123,8 +123,12 @@ class LessonActions(val finish: () -> Unit, val back: () -> Unit)
 
 ### 4.2 Navigation
 `navigation/Navigator` is a small back stack of `Screen` values. Three are tabs (`Today`,
-`Roadmap`, `Progress`, shown in `TabBar`); the rest are pushed on top (`Setup`, `Topic`,
-`Lesson`, `Problem`, `Visualiser`). Back on a tab root other than Today goes to Today, then
+`Roadmap`, `Progress`, shown in `TabBar`); the rest are pushed on top (`Setup`,
+`CourseRoadmap`, `Topic`, `Lesson`, `Problem`, `Visualiser`). The Roadmap tab lists every
+roadmap in `shared`'s `RoadmapCatalog`, grouped skill-based and role-based; one with a
+`Curriculum` pushes `CourseRoadmap(id)`, the rest show as coming soon. To add a roadmap, add it
+to the catalog with its `roadmap_<id>_title`, `_summary` and `_short` strings (a test checks
+they exist), and give it a `Curriculum` once its content is ready. Back on a tab root other than Today goes to Today, then
 leaves the app. `NavHost` plays the moves: push slides in from the right, pop reverses it, a
 tab switch cross-fades. It drives a `SeekableTransitionState` from `PredictiveBackHandler`, so
 the Android back gesture previews the screen underneath; iOS swipe-back and the browser's back
