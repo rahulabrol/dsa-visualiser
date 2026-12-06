@@ -34,7 +34,6 @@ import com.rahulabrol.dsa.visualiser.study.StartChoice
 import com.rahulabrol.dsa.visualiser.study.StudyDays
 import com.rahulabrol.dsa.visualiser.study.StudyPlan
 import com.rahulabrol.dsa.visualiser.study.dateFrom
-import com.rahulabrol.dsa.visualiser.study.lastOffset
 import com.rahulabrol.dsa.visualiser.study.problemCount
 import com.rahulabrol.dsa.visualiser.study.topicCount
 import com.rahulabrol.dsa.visualiser.theme.AppTheme

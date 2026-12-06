@@ -57,4 +57,7 @@ data class StudyPlan(
 ) {
     val tasks: List<Task> get() = days.flatMap { it.tasks }
     val totalMinutes: Int get() = days.sumOf { it.minutes }
+
+    /** The plan's last day: its end date, or later if the work overflows. */
+    val lastOffset: Int get() = maxOf(options.totalDays - 1, days.lastOrNull()?.offset ?: 0)
 }

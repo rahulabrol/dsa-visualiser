@@ -18,6 +18,9 @@ interface StudyStore {
     /** Self-ratings of problems, by problem id. Kept when a plan is replaced. */
     var ratings: Map<String, Rating>
 
+    /** The day (days since 1970-01-01) each finished task was finished, by task id. Feeds the calendar. */
+    var doneOn: Map<String, Long>
+
     /** Preferred solution language (an id from [com.rahulabrol.dsa.visualiser.content.ProblemDoc.LANGUAGES]). */
     var solutionLanguage: String?
 }
@@ -51,6 +54,12 @@ class SettingsStudyStore(
                 }?.toMap() ?: emptyMap()
                 set(value) = settings.putString(RATINGS, value.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" })
 
+            override var doneOn: Map<String, Long>
+                get() = settings.getStringOrNull(DONE_ON)?.lines()?.mapNotNull { line ->
+                    line.substringAfterLast("=").toLongOrNull()?.let { line.substringBeforeLast("=") to it }
+                }?.toMap() ?: emptyMap()
+                set(value) = settings.putString(DONE_ON, value.entries.sortedBy { it.key }.joinToString("\n") { "${it.key}=${it.value}" })
+
             override var solutionLanguage: String?
                 get() = settings.getStringOrNull(LANGUAGE)
                 set(value) = if (value == null) settings.remove(LANGUAGE) else settings.putString(LANGUAGE, value)
@@ -75,6 +84,10 @@ class SettingsStudyStore(
         get() = delegate.ratings
         set(value) { delegate.ratings = value }
 
+    override var doneOn: Map<String, Long>
+        get() = delegate.doneOn
+        set(value) { delegate.doneOn = value }
+
     override var solutionLanguage: String?
         get() = delegate.solutionLanguage
         set(value) { delegate.solutionLanguage = value }
@@ -84,6 +97,7 @@ class SettingsStudyStore(
         const val START = "study.start"
         const val DONE = "study.done"
         const val RATINGS = "study.ratings"
+        const val DONE_ON = "study.doneOn"
         const val LANGUAGE = "study.solutionLanguage"
     }
 }
@@ -94,5 +108,6 @@ class MemoryStudyStore(
     override var startEpochDay: Long? = null,
     override var done: Set<String> = emptySet(),
     override var ratings: Map<String, Rating> = emptyMap(),
+    override var doneOn: Map<String, Long> = emptyMap(),
     override var solutionLanguage: String? = null,
 ) : StudyStore

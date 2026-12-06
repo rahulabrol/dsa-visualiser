@@ -170,4 +170,32 @@ class StudyViewModelTest {
         assertEquals("python", viewModel(store).state.value.solutionLanguage)
         assertEquals("cpp", viewModel(MemoryStudyStore(solutionLanguage = "cobol")).state.value.solutionLanguage)
     }
+
+    @Test
+    fun finishingATaskTicksTodayOnTheCalendar() {
+        val store = savedPlan()
+        val vm = viewModel(store)
+        val first = vm.state.value.todayPlan!!.tasks.first().id
+        val day = friday.toEpochDays().toLong()
+        assertEquals(DayStatus.TODAY, vm.state.value.calendar.status(day))
+
+        vm.toggleDone(first)
+        assertEquals(mapOf(first to day), store.doneOn)
+        assertEquals(DayStatus.STUDIED, vm.state.value.calendar.status(day))
+        assertEquals(day, vm.state.value.calendar.start)
+
+        vm.toggleDone(first)
+        assertEquals(emptyMap(), store.doneOn, "undoing a task takes its day off the calendar")
+        assertEquals(DayStatus.TODAY, vm.state.value.calendar.status(day))
+    }
+
+    @Test
+    fun aPlannedDayWithNothingDoneIsMissedTheNextDay() {
+        val vm = viewModel(savedPlan())
+        today = friday.plus(1, DateTimeUnit.DAY)
+        vm.refreshToday()
+        val calendar = vm.state.value.calendar
+        assertEquals(DayStatus.MISSED, calendar.status(friday.toEpochDays().toLong()))
+        assertEquals(1, calendar.daysMissed)
+    }
 }

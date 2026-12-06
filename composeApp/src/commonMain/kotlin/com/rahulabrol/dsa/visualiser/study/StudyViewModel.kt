@@ -35,8 +35,6 @@ fun StartChoice.dateFrom(today: LocalDate): LocalDate = when (this) {
 val StudyPlan.topicCount: Int get() = tasks.filterIsInstance<LessonTask>().map { it.topicId }.toSet().size
 val StudyPlan.problemCount: Int get() = tasks.count { it is LessonTask && it.lesson.kind == LessonKind.PROBLEM }
 
-/** The plan's last day: its end date, or later if the work overflows. */
-val StudyPlan.lastOffset: Int get() = maxOf(options.totalDays - 1, days.lastOrNull()?.offset ?: 0)
 
 /** Choices on the setup screen, with a preview plan for every duration. */
 data class SetupState(
@@ -63,6 +61,8 @@ data class StudyState(
     /** Lessons with written content; the rest show "coming soon". */
     val readable: Set<String> = emptySet(),
     val ratings: Map<String, Rating> = emptyMap(),
+    /** The day each finished task was finished, as epoch days. */
+    val doneOn: Map<String, Long> = emptyMap(),
     /** The solution tab to open on; the first language until the learner picks one. */
     val solutionLanguage: String = ProblemDoc.LANGUAGES.first(),
 ) {
@@ -93,6 +93,9 @@ data class StudyState(
         plan?.days.orEmpty().filter { it.offset > offset && it.tasks.isNotEmpty() }.take(count)
 
     fun dateOf(dayOffset: Int): LocalDate? = start?.plus(dayOffset, DateTimeUnit.DAY)
+
+    val calendar: StudyCalendar
+        get() = StudyCalendar.of(plan, start?.toEpochDays()?.toLong(), today.toEpochDays().toLong(), doneOn)
 }
 
 /**
@@ -132,6 +135,7 @@ class StudyViewModel(
             today = clock(),
             done = store.done,
             ratings = store.ratings,
+            doneOn = store.doneOn.filterKeys { it in store.done },
             solutionLanguage = store.solutionLanguage?.takeIf { it in ProblemDoc.LANGUAGES } ?: ProblemDoc.LANGUAGES.first(),
         )
     }
@@ -158,9 +162,15 @@ class StudyViewModel(
     }
 
     fun toggleDone(taskId: String) {
-        val done = _state.value.done.let { if (taskId in it) it - taskId else it + taskId }
+        val s = _state.value
+        val finishing = taskId !in s.done
+        val done = if (finishing) s.done + taskId else s.done - taskId
+        // Undoing a task takes its day off the calendar too: it wasn't really done then.
+        val today = clock().toEpochDays().toLong()
+        val doneOn = if (finishing) s.doneOn + (taskId to today) else s.doneOn - taskId
         store.done = done
-        _state.update { it.copy(done = done) }
+        store.doneOn = doneOn
+        _state.update { it.copy(done = done, doneOn = doneOn) }
     }
 
     // --- Re-planning ---------------------------------------------------------------------------

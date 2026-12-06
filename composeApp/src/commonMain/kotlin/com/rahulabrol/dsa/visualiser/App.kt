@@ -127,6 +127,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                     )
                     Screen.Progress -> ProgressScreen(
                         summary = ProgressSummary.of(DsaCurriculum.curriculum, state.done, state.ratings, state.plan?.tasks?.map { it.id }?.toSet()),
+                        calendar = state.calendar,
                         hasPlan = state.plan != null,
                         tabBar = tabBar,
                     )

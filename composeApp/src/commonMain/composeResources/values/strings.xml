@@ -218,6 +218,10 @@
         <item>Jan</item><item>Feb</item><item>Mar</item><item>Apr</item><item>May</item><item>Jun</item>
         <item>Jul</item><item>Aug</item><item>Sep</item><item>Oct</item><item>Nov</item><item>Dec</item>
     </string-array>
+    <string-array name="months_full">
+        <item>January</item><item>February</item><item>March</item><item>April</item><item>May</item><item>June</item>
+        <item>July</item><item>August</item><item>September</item><item>October</item><item>November</item><item>December</item>
+    </string-array>
     <string-array name="weekdays_short">
         <item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item>
     </string-array>
@@ -317,6 +321,30 @@
 
     <!-- Progress -->
     <string name="progress_title">Progress</string>
+
+    <!-- Progress calendar -->
+    <string name="calendar_title">Your study calendar</string>
+    <string name="calendar_month_year">%1$s %2$d</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_streak">Day streak</string>
+    <string name="calendar_studied">Days studied</string>
+    <string name="calendar_missed">Days missed</string>
+    <string name="calendar_start">Start</string>
+    <string name="calendar_finish">Finish</string>
+    <string name="calendar_legend_studied">Studied</string>
+    <string name="calendar_legend_missed">Missed</string>
+    <string name="calendar_legend_today">Today</string>
+    <string name="calendar_legend_planned">Planned</string>
+    <string name="calendar_no_plan">Choose a plan to see your study days here. Every day you finish a lesson gets a tick.</string>
+    <string name="calendar_day_status">%1$s, %2$s</string>
+    <string name="calendar_status_studied">studied</string>
+    <string name="calendar_status_missed">missed</string>
+    <string name="calendar_status_today">today, not studied yet</string>
+    <string name="calendar_status_planned">planned</string>
+    <string name="calendar_status_start">your plan starts</string>
+    <string name="calendar_status_finish">your plan ends</string>
     <string name="progress_scope_plan">Across your current plan</string>
     <string name="progress_scope_course">No plan yet: these numbers cover the whole course</string>
     <string name="progress_time">Time studied</string>
