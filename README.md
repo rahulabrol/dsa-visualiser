@@ -20,9 +20,9 @@ codebase, works fully offline, and has no ads, no tracking and no login.
     <td align="center"><img src="docs/images/today.png" width="200" alt="Today screen: day 1 of a 182-day plan with today's tasks"><br><sub>A day-by-day study plan</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/images/roadmaps.png" width="200" alt="Roadmap tab: skill-based roadmaps (DSA ready; System Design, Databases, Kotlin, Java and more coming soon) and role-based roadmaps coming later"><br><sub>Skill and role roadmaps</sub></td>
     <td align="center"><img src="docs/images/roadmap.png" width="200" alt="DSA roadmap: 15 units from Foundations to dynamic programming"><br><sub>The full DSA roadmap</sub></td>
     <td align="center"><img src="docs/images/progress.png" width="200" alt="Progress screen: streak, study calendar and tasks done"><br><sub>Streak and study calendar</sub></td>
-    <td></td>
   </tr>
 </table>
 
