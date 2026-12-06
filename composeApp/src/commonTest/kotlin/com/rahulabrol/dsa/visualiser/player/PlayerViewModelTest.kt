@@ -1,6 +1,7 @@
 package com.rahulabrol.dsa.visualiser.player
 
 import com.rahulabrol.dsa.visualiser.algorithms.sorting.BubbleSort
+import com.rahulabrol.dsa.visualiser.core.ArrayInput
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -79,5 +80,28 @@ class PlayerViewModelTest {
         assertEquals(listOf(3, 1, 2), PlayerViewModel(BubbleSort, input = listOf(3, 1, 2)).state.value.array.values)
         val invalid = List(100) { it }
         assertEquals(BubbleSort.sampleInput(), PlayerViewModel(BubbleSort, input = invalid).state.value.array.values)
+    }
+
+    @Test
+    fun typedInputReplacesTheTraceAndKeepsTheSpeed() {
+        val vm = vm()
+        vm.setSpeed(Speed.DOUBLE)
+        vm.stepForward()
+        val parsed = vm.parseInput("9, 3 7")
+        assertEquals(ArrayInput.Result.Valid(listOf(9, 3, 7)), parsed)
+        vm.setInput((parsed as ArrayInput.Result.Valid).values)
+        val s = vm.state.value
+        assertEquals(listOf(9, 3, 7), s.array.values)
+        assertEquals(0, s.position)
+        assertEquals(Speed.DOUBLE, s.speed)
+    }
+
+    @Test
+    fun invalidTypedInputChangesNothing() {
+        val vm = vm()
+        val before = vm.state.value
+        vm.setInput(listOf(1, 5000))
+        assertEquals(before, vm.state.value)
+        assertTrue(vm.parseInput("1, x") is ArrayInput.Result.Invalid)
     }
 }

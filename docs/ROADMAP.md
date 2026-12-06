@@ -38,7 +38,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [x] Array bar renderer and pseudocode panel that highlights the current line
 - [x] Sorting: bubble, selection, insertion, merge, quick
 - [ ] Counting sort (needs a counts-array view)
-- [ ] Custom input (type an array or randomise) with size limits
+- [x] Custom input (type an array or randomise) with size limits
 - **Ship v0.1:** APK on GitHub Releases plus a web link
 
 ### Phase 2: Study path (see [STUDY_PLAN.md](STUDY_PLAN.md))

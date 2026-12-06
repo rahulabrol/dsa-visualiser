@@ -105,6 +105,15 @@
     <string name="action_reset">Back to start</string>
     <string name="action_end">Jump to end</string>
     <string name="action_randomise">New random array</string>
+    <string name="action_edit_input">Type your own array</string>
+    <string name="action_run">Run</string>
+    <string name="input_title">Your own array</string>
+    <string name="input_label">Numbers</string>
+    <string name="input_help">Separate them with commas or spaces. Up to %1$d numbers, each from %2$d to %3$d.</string>
+    <string name="input_error_empty">Type at least one number.</string>
+    <string name="input_error_not_a_number">“%1$s” is not a whole number.</string>
+    <string name="input_error_too_large">Use at most %1$d numbers.</string>
+    <string name="input_error_range">Use numbers from %1$d to %2$d.</string>
     <string name="speed_description">Speed %1$s. Tap to change.</string>
     <string name="speed_option">%1$s×</string>
     <string name="scrubber_description">Step position</string>

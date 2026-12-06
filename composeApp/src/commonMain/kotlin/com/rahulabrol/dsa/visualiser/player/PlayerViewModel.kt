@@ -3,6 +3,7 @@ package com.rahulabrol.dsa.visualiser.player
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahulabrol.dsa.visualiser.algorithms.ArrayAlgorithm
+import com.rahulabrol.dsa.visualiser.core.ArrayInput
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
 import com.rahulabrol.dsa.visualiser.core.ArrayState
 import com.rahulabrol.dsa.visualiser.core.Step
@@ -116,6 +117,16 @@ class PlayerViewModel(
         check(algorithm.validate(input) == null)
         val speed = _state.value.speed
         _state.value = PlayerUiState(algorithm.trace(input), speed = speed)
+    }
+
+    /** Reads typed text with this algorithm's rules; a [ArrayInput.Result.Valid] can be passed to [setInput]. */
+    fun parseInput(text: String): ArrayInput.Result = ArrayInput.parse(text, algorithm::validate)
+
+    /** The learner's own array; replaces the trace and starts from the beginning. Ignores invalid input. */
+    fun setInput(values: List<Int>) {
+        if (algorithm.validate(values) != null) return
+        pause()
+        _state.value = PlayerUiState(algorithm.trace(values), speed = _state.value.speed)
     }
 
     private fun moveTo(position: Int, animationMs: Int) = _state.update {

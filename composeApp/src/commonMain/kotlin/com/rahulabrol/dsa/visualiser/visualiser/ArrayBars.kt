@@ -206,6 +206,12 @@ fun ArrayBars(
 
     Canvas(modifier.semantics { contentDescription = description }) {
         val t = progress.value
+        // A new array of another length (typed input) arrives one frame before the effect above
+        // resets the animation; draw it as it is so per-element arrays always match its size.
+        if (target.size != to.size) {
+            drawStage(target, FloatArray(target.size), array, highlight, 1f, palette, textMeasurer, code)
+            return@Canvas
+        }
         val lift = FloatArray(to.size)
         val frame = if (to.size == from.size) interpolate(from, to, t, swapping, lift, liftedId) else to
         drawStage(frame, lift, array, highlight, t, palette, textMeasurer, code)
