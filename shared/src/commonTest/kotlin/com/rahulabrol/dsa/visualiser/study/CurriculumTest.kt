@@ -58,4 +58,28 @@ class CurriculumTest {
         assertEquals(LessonKind.PROBLEM, task.lesson.kind)
         assertNull(curriculum.lessonTask("nope"))
     }
+
+    @Test
+    fun currentUnitWithoutAPlanIsTheFirstUnfinished() {
+        val curriculum = DsaCurriculum.curriculum
+        val first = curriculum.units[0]
+        assertEquals(first.id, curriculum.currentUnitId(emptySet(), plan = null))
+        val firstDone = first.topics.flatMap { topic -> topic.lessons.map { it.id } }.toSet()
+        assertEquals(curriculum.units[1].id, curriculum.currentUnitId(firstDone, plan = null))
+        val all = curriculum.units.flatMap { unit -> unit.topics.flatMap { topic -> topic.lessons.map { it.id } } }.toSet()
+        assertNull(curriculum.currentUnitId(all, plan = null))
+    }
+
+    @Test
+    fun currentUnitWithAPlanFollowsThePlan() {
+        val curriculum = DsaCurriculum.curriculum
+        // A short plan leaves out non-core topics of unit 1; finishing its tasks moves on anyway.
+        val plan = PlanGenerator.generate(curriculum, PlanOptions(totalDays = 30, dailyMinutes = 120, maxTier = Tier.CORE))
+        val first = plan.tasks.first().unitId
+        assertEquals(first, curriculum.currentUnitId(emptySet(), plan))
+        val firstUnitTasks = plan.tasks.filter { it.unitId == first }.map { it.id }.toSet()
+        val next = plan.tasks.first { it.id !in firstUnitTasks }.unitId
+        assertEquals(next, curriculum.currentUnitId(firstUnitTasks, plan))
+        assertNull(curriculum.currentUnitId(plan.tasks.map { it.id }.toSet(), plan))
+    }
 }

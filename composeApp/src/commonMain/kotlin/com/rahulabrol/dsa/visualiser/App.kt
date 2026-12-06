@@ -133,7 +133,7 @@ fun App(container: AppContainer = remember { AppContainer() }) {
                                 done = state.done,
                                 onWatch = watch,
                                 onOpenTopic = openTopic,
-                                onStart = if (state.plan == null) openSetup else null,
+                                currentUnitId = curriculum.currentUnitId(state.done, state.plan),
                                 onBack = { navigator.pop() },
                             )
                         }

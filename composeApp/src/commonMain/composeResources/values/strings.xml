@@ -224,7 +224,6 @@
     <string name="roadmap_subtitle">15 units, from Big-O to dynamic programming. Learn each idea, watch it run, practise it, then solve problems.</string>
     <string name="roadmap_unit_number">Unit %1$d</string>
     <string name="roadmap_topic_count">%1$d topics</string>
-    <string name="roadmap_start">Start studying</string>
     <string name="roadmap_watch">Watch</string>
     <string name="roadmap_expand">Show topics in %1$s</string>
     <string name="roadmap_collapse">Hide topics in %1$s</string>
@@ -394,9 +393,8 @@
     <string name="task_kind_minutes">%1$s · %2$d min</string>
     <string name="task_kind_minutes_soon">%1$s · %2$d min · coming soon</string>
     <string name="action_watch_named">Watch %1$s run</string>
+    <string name="roadmap_current">You're here</string>
     <string name="roadmap_unit_meta">%1$d topics · %2$d of %3$d lessons done</string>
-    <string name="roadmap_start_title">Ready when you are</string>
-    <string name="roadmap_start_body">Browse freely. When you want a schedule, pick a plan length and the app spreads this roadmap over your days.</string>
     <!-- Roadmap tab: the list of roadmaps. Each roadmap's text is named after its id in RoadmapCatalog. -->
     <string name="roadmaps_title">Roadmaps</string>
     <string name="roadmaps_subtitle">Pick a path and follow it step by step. Everything works offline.</string>

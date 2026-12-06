@@ -8,6 +8,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.rahulabrol.dsa.visualiser.study.Tier
+import com.rahulabrol.dsa.visualiser.ui.Badge
+import visualiser.composeapp.generated.resources.roadmap_current
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,8 +61,6 @@ import com.rahulabrol.dsa.visualiser.theme.AppTheme
 import com.rahulabrol.dsa.visualiser.ui.AppCard
 import com.rahulabrol.dsa.visualiser.ui.AppIcon
 import com.rahulabrol.dsa.visualiser.ui.AppScaffold
-import com.rahulabrol.dsa.visualiser.ui.PrimaryButton
-import com.rahulabrol.dsa.visualiser.ui.ProgressBar
 import com.rahulabrol.dsa.visualiser.ui.RowDivider
 import com.rahulabrol.dsa.visualiser.ui.Space
 import com.rahulabrol.dsa.visualiser.ui.TierPill
@@ -69,9 +75,6 @@ import visualiser.composeapp.generated.resources.ic_expand_more
 import visualiser.composeapp.generated.resources.ic_play_circle
 import visualiser.composeapp.generated.resources.roadmap_collapse
 import visualiser.composeapp.generated.resources.roadmap_expand
-import visualiser.composeapp.generated.resources.roadmap_start
-import visualiser.composeapp.generated.resources.roadmap_start_body
-import visualiser.composeapp.generated.resources.roadmap_start_title
 import visualiser.composeapp.generated.resources.roadmap_subtitle
 import visualiser.composeapp.generated.resources.roadmap_title
 import visualiser.composeapp.generated.resources.roadmap_unit_number
@@ -84,7 +87,7 @@ import visualiser.composeapp.generated.resources.topic_open
  * Opened from [RoadmapsScreen].
  *
  * @param done finished lesson ids, for each unit's progress and topic ticks.
- * @param onStart shown as an invitation when the learner has no plan yet.
+ * @param currentUnitId the unit the learner is on: marked "You're here", opened and scrolled to.
  */
 @Composable
 fun RoadmapScreen(
@@ -92,13 +95,17 @@ fun RoadmapScreen(
     done: Set<String>,
     onWatch: (algorithmId: String) -> Unit,
     onOpenTopic: (topicId: String) -> Unit,
-    onStart: (() -> Unit)?,
+    currentUnitId: String?,
     onBack: () -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(setOf(curriculum.units.first().id)) }
+    val currentIndex = curriculum.units.indexOfFirst { it.id == currentUnitId }
+    var expanded by rememberSaveable { mutableStateOf(setOf(currentUnitId ?: curriculum.units.first().id)) }
+    // Open on the current unit (item 0 is the intro text, so unit i is item i + 1).
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = if (currentIndex > 0) currentIndex + 1 else 0)
     AppScaffold(title = stringResource(Res.string.roadmap_title), onBack = onBack) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
+            state = list,
             contentPadding = PaddingValues(
                 start = Space.edge,
                 end = Space.edge,
@@ -114,16 +121,6 @@ fun RoadmapScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (onStart != null) {
-                        Spacer(Modifier.height(Space.edge))
-                        AppCard(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(stringResource(Res.string.roadmap_start_title), style = MaterialTheme.typography.titleMedium)
-                            Spacer(Modifier.height(4.dp))
-                            Text(stringResource(Res.string.roadmap_start_body), style = MaterialTheme.typography.bodyMedium)
-                            Spacer(Modifier.height(12.dp))
-                            PrimaryButton(stringResource(Res.string.roadmap_start), onStart)
-                        }
-                    }
                 }
             }
             itemsIndexed(curriculum.units, key = { _, unit -> unit.id }) { index, unit ->
@@ -133,6 +130,7 @@ fun RoadmapScreen(
                     done = done,
                     isFirst = index == 0,
                     isLast = index == curriculum.units.lastIndex,
+                    current = unit.id == currentUnitId,
                     expanded = unit.id in expanded,
                     onToggle = { expanded = if (unit.id in expanded) expanded - unit.id else expanded + unit.id },
                     onWatch = onWatch,
@@ -144,7 +142,10 @@ fun RoadmapScreen(
     }
 }
 
-/** One unit: a numbered stop on the path, and a card with its progress and (expanded) topics. */
+/**
+ * One unit: a stop on the path (its number inside a progress ring; a tick once finished) and a
+ * card with its progress and, expanded, its topics. The current unit is outlined and labelled.
+ */
 @Composable
 private fun UnitNode(
     number: Int,
@@ -152,6 +153,7 @@ private fun UnitNode(
     done: Set<String>,
     isFirst: Boolean,
     isLast: Boolean,
+    current: Boolean,
     expanded: Boolean,
     onToggle: () -> Unit,
     onWatch: (String) -> Unit,
@@ -173,20 +175,13 @@ private fun UnitNode(
                 if (!isFirst) drawLine(rail, Offset(x, 0f), Offset(x, stop), stroke)
                 if (!isLast) drawLine(rail, Offset(x, stop), Offset(x, size.height), stroke)
             }
-            Surface(
-                Modifier.padding(top = 14.dp).size(32.dp),
-                shape = CircleShape,
-                color = if (complete) AppTheme.colors.success else MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.surface,
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    // A finished unit shows a tick instead of its number: shape, not just colour.
-                    if (complete) AppIcon(Res.drawable.ic_check, stringResource(Res.string.topic_done), size = 20.dp)
-                    else Text(number.toString(), style = MaterialTheme.typography.labelLarge)
-                }
-            }
+            UnitStop(number, doneCount.toFloat() / lessons.size.coerceAtLeast(1), complete, current, Modifier.padding(top = 10.dp))
         }
-        AppCard(Modifier.weight(1f).padding(start = 8.dp, bottom = Space.gap), padding = PaddingValues(0.dp)) {
+        AppCard(
+            Modifier.weight(1f).padding(start = 8.dp, bottom = Space.gap),
+            padding = PaddingValues(0.dp),
+            outline = if (current) MaterialTheme.colorScheme.primary else null,
+        ) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -196,15 +191,19 @@ private fun UnitNode(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(Res.string.roadmap_unit_number, number),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            stringResource(Res.string.roadmap_unit_number, number),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (current) {
+                            val scheme = MaterialTheme.colorScheme
+                            Badge(stringResource(Res.string.roadmap_current), scheme.primary, scheme.onPrimary)
+                        }
+                    }
                     Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-                    Spacer(Modifier.height(6.dp))
-                    ProgressBar(doneCount.toFloat() / lessons.size.coerceAtLeast(1), height = 4.dp, modifier = Modifier.padding(end = 8.dp))
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         stringResource(Res.string.roadmap_unit_meta, unit.topics.size, doneCount, lessons.size),
                         style = MaterialTheme.typography.bodySmall,
@@ -226,6 +225,41 @@ private fun UnitNode(
     }
 }
 
+/**
+ * A unit's stop on the path: a ring filling with progress around the unit number. Finished: a
+ * filled circle with a tick. Current: a filled brand circle. Shape and words carry the meaning
+ * (tick, "You're here"), not colour alone.
+ */
+@Composable
+private fun UnitStop(number: Int, progress: Float, complete: Boolean, current: Boolean, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val track = scheme.outlineVariant
+    val fill = if (complete) AppTheme.colors.success else scheme.primary
+    Box(modifier.size(40.dp).background(scheme.background, CircleShape), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val stroke = 3.dp.toPx()
+            val inset = stroke / 2
+            val arcSize = Size(size.width - stroke, size.height - stroke)
+            drawArc(track, 0f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(stroke))
+            if (progress > 0f) {
+                drawArc(fill, -90f, 360f * progress, false, Offset(inset, inset), arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            }
+        }
+        val filled = complete || current
+        Surface(
+            Modifier.size(28.dp),
+            shape = CircleShape,
+            color = if (filled) fill else scheme.surfaceContainerHigh,
+            contentColor = if (filled) scheme.surface else scheme.onSurfaceVariant,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (complete) AppIcon(Res.drawable.ic_check, stringResource(Res.string.topic_done), size = 18.dp)
+                else Text(number.toString(), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
 @Composable
 private fun TopicRow(topic: Topic, complete: Boolean, onWatch: (String) -> Unit, onOpenTopic: (String) -> Unit) {
     val title = textOf(topic.titleKey)
@@ -242,7 +276,8 @@ private fun TopicRow(topic: Topic, complete: Boolean, onWatch: (String) -> Unit,
             AppIcon(Res.drawable.ic_check_circle_fill1, stringResource(Res.string.topic_done), size = 20.dp, tint = AppTheme.colors.success)
         }
         Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
-        TierPill(topic.tier)
+        // Most topics are core; label only the ones that longer plans add.
+        if (topic.tier != Tier.CORE) TierPill(topic.tier)
         val visualiser = topic.visualiser
         if (visualiser != null) {
             IconButton({ onWatch(visualiser) }) {
@@ -257,5 +292,5 @@ private fun TopicRow(topic: Topic, complete: Boolean, onWatch: (String) -> Unit,
 @Preview
 @Composable
 private fun RoadmapPreview() = AppTheme {
-    Surface { RoadmapScreen(DsaCurriculum.curriculum, setOf("course.theory"), onWatch = {}, onOpenTopic = {}, onStart = {}, onBack = {}) }
+    Surface { RoadmapScreen(DsaCurriculum.curriculum, setOf("course.theory"), onWatch = {}, onOpenTopic = {}, currentUnitId = "foundations", onBack = {}) }
 }
