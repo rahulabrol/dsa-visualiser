@@ -80,6 +80,24 @@ course is DSA; system design, databases, AOSP and more come later (Phase 6).
 - [ ] Distribution: Play Store, F-Droid, App Store
 - [ ] Contributor guide so the community can add algorithms through a simple template
 - [ ] Optional, later: opt-in sync and shared challenge links. Only if it can stay free to run.
+- [ ] **Lesson updates without an app release** (proposed Dec 2026). Lessons stay Markdown in
+      this repo. On merge to `main`, CI publishes them to GitHub Pages with a `manifest.json`
+      (content version, minimum app version, file hashes). The app keeps the bundled lessons as
+      the offline fallback, checks the manifest in the background at most once a day, downloads
+      only changed files, verifies hashes, and caches them on the device; it reads cache first,
+      then bundled. Settings switch "Download lesson updates" (Wi-Fi only optional); README notes
+      that it fetches files from GitHub Pages and sends nothing about the user. Chosen over
+      Firebase: free with no account, works on Android/iOS/Web, ~0 MB added, no Google Play
+      services needed, and every lesson is checked by CI in a PR before it goes live.
+- [ ] **Profiles and onboarding** (decided Dec 2026). Login is never required.
+  - Step 1, local profiles on one device: "Who's studying?" on launch; each profile has its own
+    name, avatar colour, plan, progress, streak and settings. Offline, no account, no server.
+    Existing users' data becomes the first profile, with nothing lost.
+  - Onboarding extends the first-launch welcome: your name and colour, what you want to learn
+    (DSA now, more courses later), then plan setup.
+  - Step 2, later and optional: sign in per profile only to back up progress and continue on
+    another device. Needs a backend with Web support (Supabase preferred over Firebase SDKs),
+    a privacy policy, account deletion and Play Store data-safety answers.
 
 ### Phase 6: More courses
 - [ ] Make the app course-neutral: a course picker, with DSA as the first course
