@@ -1,7 +1,8 @@
-# Roadmap: DSA Visualiser
+# Roadmap: Visualiser
 
-**Goal:** a free app that anyone, anywhere, can use to learn DSA by watching algorithms run step by
-step and then practising them. It should work on a cheap phone, offline, for free.
+**Goal:** a free app that anyone, anywhere, can use to learn computer science by watching it run
+step by step and then practising it. It should work on a cheap phone, offline, for free. The first
+course is DSA; system design, databases, AOSP and more come later (Phase 6).
 
 ## Where we are (review, Dec 2026)
 
@@ -12,7 +13,7 @@ step and then practising them. It should work on a cheap phone, offline, for fre
 | Features | Trace engine, step player and animated array visualiser (named pointers, choreographed swaps and moves, gliding code highlight); bubble, selection, insertion, merge, quick and counting sort |
 | Tests | Trace engine + reusable sorting contract (empty, duplicates, random, replay, step cap) |
 | Git / CI / license | GitHub, Apache-2.0, CI on PRs, release workflow on `v*` tags |
-| Release | `isMinifyEnabled = false`, no signing config, versionCode 1 |
+| Release | v0.1.0 on GitHub Releases (signed APK, R8 shrinking) and GitHub Pages (web) |
 | Package | Renamed to `com.rahulabrol.dsa.visualiser` |
 
 ## Why this stack can serve billions for free
@@ -76,6 +77,11 @@ step and then practising them. It should work on a cheap phone, offline, for fre
 - [ ] Distribution: Play Store, F-Droid, App Store
 - [ ] Contributor guide so the community can add algorithms through a simple template
 - [ ] Optional, later: opt-in sync and shared challenge links. Only if it can stay free to run.
+
+### Phase 6: More courses
+- [ ] Make the app course-neutral: a course picker, with DSA as the first course
+- [ ] System design, databases, AOSP and other courses, each with its own visualisers
+- [ ] Keep one engine: every course emits traces the same player replays
 
 ## Definition of done for each new algorithm
 1. Pure implementation in `shared` that emits a `Step` trace
