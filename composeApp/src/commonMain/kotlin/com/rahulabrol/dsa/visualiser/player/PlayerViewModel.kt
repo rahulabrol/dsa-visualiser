@@ -2,7 +2,7 @@ package com.rahulabrol.dsa.visualiser.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rahulabrol.dsa.visualiser.core.Algorithm
+import com.rahulabrol.dsa.visualiser.algorithms.ArrayAlgorithm
 import com.rahulabrol.dsa.visualiser.core.ArrayLimits
 import com.rahulabrol.dsa.visualiser.core.ArrayState
 import com.rahulabrol.dsa.visualiser.core.Step
@@ -17,7 +17,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-typealias ArrayAlgorithm = Algorithm<List<Int>, ArrayState>
 
 /**
  * Everything the visualiser screen needs to draw one moment of playback.
@@ -41,12 +40,18 @@ data class PlayerUiState(
 }
 
 /** Plays back a precomputed trace. Never runs algorithm logic itself, only moves the position. */
+/**
+ * @param input the array to start with, e.g. a lesson's example; the algorithm's sample when
+ *   `null` or invalid.
+ */
 class PlayerViewModel(
     val algorithm: ArrayAlgorithm,
     private val random: Random = Random.Default,
+    input: List<Int>? = null,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(PlayerUiState(algorithm.trace(algorithm.sampleInput())))
+    private val start = input?.takeIf { algorithm.validate(it) == null } ?: algorithm.sampleInput()
+    private val _state = MutableStateFlow(PlayerUiState(algorithm.trace(start)))
     val state: StateFlow<PlayerUiState> = _state.asStateFlow()
 
     private var playJob: Job? = null

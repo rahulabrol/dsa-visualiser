@@ -17,10 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +38,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,13 +52,25 @@ import com.rahulabrol.dsa.visualiser.player.Speed
 import com.rahulabrol.dsa.visualiser.player.PlayerUiState
 import com.rahulabrol.dsa.visualiser.player.PlayerViewModel
 import com.rahulabrol.dsa.visualiser.theme.AppTheme
+import com.rahulabrol.dsa.visualiser.ui.AppCard
+import com.rahulabrol.dsa.visualiser.ui.AppScaffold
+import com.rahulabrol.dsa.visualiser.ui.Badge
+import com.rahulabrol.dsa.visualiser.ui.Space
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import org.jetbrains.compose.resources.stringResource
 import visualiser.composeapp.generated.resources.Res
 import visualiser.composeapp.generated.resources.bars_description
 import visualiser.composeapp.generated.resources.info_not_stable
 import visualiser.composeapp.generated.resources.info_space
 import visualiser.composeapp.generated.resources.info_stable
-import visualiser.composeapp.generated.resources.info_time
+import visualiser.composeapp.generated.resources.info_average
+import visualiser.composeapp.generated.resources.info_best
+import visualiser.composeapp.generated.resources.info_title
+import visualiser.composeapp.generated.resources.info_worst
 import visualiser.composeapp.generated.resources.step_counter
 import visualiser.composeapp.generated.resources.step_done
 import visualiser.composeapp.generated.resources.step_start
@@ -69,7 +78,7 @@ import visualiser.composeapp.generated.resources.step_start
 private val WideLayoutMinWidth = 720.dp
 
 @Composable
-fun VisualiserScreen(viewModel: PlayerViewModel) {
+fun VisualiserScreen(viewModel: PlayerViewModel, onBack: (() -> Unit)? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val actions = remember(viewModel) {
         PlayerActions(
@@ -83,12 +92,12 @@ fun VisualiserScreen(viewModel: PlayerViewModel) {
             randomise = viewModel::randomise,
         )
     }
-    VisualiserContent(viewModel.algorithm.info, state, actions)
+    VisualiserContent(viewModel.algorithm.info, state, actions, onBack)
 }
 
 /** Stateless screen: draws one [PlayerUiState] and reports user actions. */
 @Composable
-fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: PlayerActions) {
+fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: PlayerActions, onBack: (() -> Unit)? = null) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 
@@ -97,47 +106,78 @@ fun VisualiserContent(info: AlgorithmInfo, state: PlayerUiState, actions: Player
             .fillMaxSize()
             .focusRequester(focus)
             .focusable()
-            .onKeyEvent { event -> event.type == KeyEventType.KeyDown && handleKey(event.key, state, actions) }
-            .safeContentPadding()
-            .padding(horizontal = 16.dp),
+            .onKeyEvent { event -> event.type == KeyEventType.KeyDown && handleKey(event.key, state, actions) },
     ) {
-        if (maxWidth >= WideLayoutMinWidth) {
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(Modifier.weight(1.4f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Header(info, actions.randomise)
-                    Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
-                    }
-                    Legend()
-                    ExplanationCard(state)
-                    Controls(state, actions)
-                }
-                Column(
-                    Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+        val wide = maxWidth >= WideLayoutMinWidth
+        AppScaffold(
+            title = textOf(info.nameKey),
+            onBack = onBack,
+            actions = { RandomiseButton(actions.randomise) },
+            // Phones: the player is pinned to the bottom so it is always within thumb reach.
+            bottomBar = { if (!wide) ControlsBar(state, actions) },
+        ) { padding ->
+            if (wide) {
+                Row(
+                    Modifier.fillMaxSize().padding(padding).padding(horizontal = Space.edge, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.section),
                 ) {
-                    PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
-                    Facts(info)
+                    Column(Modifier.weight(1.4f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.gap)) {
+                        Stage(state, Modifier.weight(1f).fillMaxWidth(), fill = true)
+                        ExplanationCard(state)
+                        Controls(state, actions)
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(Space.gap),
+                    ) {
+                        PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
+                        Facts(info)
+                    }
                 }
-            }
-        } else {
-            // Phones: bars, explanation and the highlighted code line fit on screen together;
-            // the player is pinned to the bottom so it is always within thumb reach.
-            Column(Modifier.fillMaxSize()) {
+            } else {
+                // Bars, explanation and the highlighted code line fit on screen together.
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = Space.edge),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Header(info, actions.randomise)
-                    Bars(state, Modifier.fillMaxWidth().height(236.dp))
+                    Stage(state, Modifier.fillMaxWidth())
                     ExplanationCard(state)
                     PseudocodePanel(info.pseudocode, state.currentStep?.line, Modifier.fillMaxWidth())
-                    Legend()
                     Facts(info)
+                    Spacer(Modifier.height(Space.edge))
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                Controls(state, actions)
             }
+        }
+    }
+}
+
+/**
+ * The bars and their legend, on one panel: the "stage" the algorithm plays on.
+ *
+ * @param fill wide layout: the bars take the panel's spare height. Phones (in a scrolling
+ *   column, where there is no spare height) use a fixed bar height instead.
+ */
+@Composable
+private fun Stage(state: PlayerUiState, modifier: Modifier, fill: Boolean = false) {
+    AppCard(modifier, padding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 10.dp)) {
+        if (fill) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Bars(state, Modifier.fillMaxWidth().heightIn(max = 420.dp).fillMaxSize())
+            }
+        } else {
+            Bars(state, Modifier.fillMaxWidth().height(210.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Legend()
+    }
+}
+
+@Composable
+private fun ControlsBar(state: PlayerUiState, actions: PlayerActions) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Controls(state, actions)
         }
     }
 }
@@ -159,18 +199,6 @@ private fun handleKey(key: Key, state: PlayerUiState, actions: PlayerActions): B
 }
 
 @Composable
-private fun Header(info: AlgorithmInfo, onRandomise: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            textOf(info.nameKey),
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        RandomiseButton(onRandomise)
-    }
-}
-
-@Composable
 private fun Bars(state: PlayerUiState, modifier: Modifier) {
     ArrayBars(
         array = state.array,
@@ -182,37 +210,39 @@ private fun Bars(state: PlayerUiState, modifier: Modifier) {
 }
 
 @Composable
-private fun ExplanationCard(state: PlayerUiState) {
-    Surface(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(
-                stringResource(Res.string.step_counter, state.position, state.trace.size),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val text = when (val step = state.currentStep) {
-                null -> stringResource(Res.string.step_start)
-                else -> textOf(step.explanation)
-            }
-            val done = if (state.atEnd && state.position > 0) stringResource(Res.string.step_done, state.trace.size) else null
-            // Reserve two lines so the layout below does not jump as text length changes.
-            AnimatedContent(
-                targetState = listOfNotNull(text, done).joinToString(" "),
-                // Old text leaves first, then new text arrives: the two never overlap.
-                transitionSpec = {
-                    (fadeIn(tween(220, delayMillis = 90)) + slideInVertically(tween(220, delayMillis = 90)) { it / 5 }) togetherWith
-                        fadeOut(tween(90))
-                },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                contentAlignment = Alignment.CenterStart,
-            ) { message ->
-                Text(message, style = MaterialTheme.typography.bodyLarge)
-            }
-        }
+internal fun ExplanationCard(state: PlayerUiState, modifier: Modifier = Modifier, framed: Boolean = true) {
+    if (framed) {
+        AppCard(modifier.fillMaxWidth(), padding = PaddingValues(horizontal = Space.edge, vertical = 12.dp)) { Explanation(state) }
+    } else {
+        Column(modifier.fillMaxWidth()) { Explanation(state) }
+    }
+}
+
+/** Step counter and the current step's sentence. */
+@Composable
+private fun Explanation(state: PlayerUiState) {
+    Text(
+        stringResource(Res.string.step_counter, state.position, state.trace.size),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    val text = when (val step = state.currentStep) {
+        null -> stringResource(Res.string.step_start)
+        else -> textOf(step.explanation)
+    }
+    val done = if (state.atEnd && state.position > 0) stringResource(Res.string.step_done, state.trace.size) else null
+    // Reserve two lines so the layout below does not jump as text length changes.
+    AnimatedContent(
+        targetState = listOfNotNull(text, done).joinToString(" "),
+        // Old text leaves first, then new text arrives: the two never overlap.
+        transitionSpec = {
+            (fadeIn(tween(220, delayMillis = 90)) + slideInVertically(tween(220, delayMillis = 90)) { it / 5 }) togetherWith
+                fadeOut(tween(90))
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        contentAlignment = Alignment.CenterStart,
+    ) { message ->
+        Text(message, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -224,20 +254,28 @@ private fun Controls(state: PlayerUiState, actions: PlayerActions) {
         isPlaying = state.isPlaying,
         speed = state.speed,
         actions = actions,
-        modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp),
+        modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(horizontal = 8.dp),
     )
 }
 
+/** Complexity and stability as labelled chips: Best / Average / Worst, Space, Stable. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Facts(info: AlgorithmInfo) {
-    Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        val style = MaterialTheme.typography.bodyMedium
-        Text(stringResource(Res.string.info_time, info.time.best, info.time.average, info.time.worst), style = style)
-        Text(stringResource(Res.string.info_space, info.space), style = style)
-        when (info.stable) {
-            true -> Text(stringResource(Res.string.info_stable), style = style)
-            false -> Text(stringResource(Res.string.info_not_stable), style = style)
-            null -> Unit
+    val scheme = MaterialTheme.colorScheme
+    AppCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(Res.string.info_title), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(10.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Badge(stringResource(Res.string.info_best, info.time.best), AppTheme.colors.easyContainer, AppTheme.colors.easy)
+            Badge(stringResource(Res.string.info_average, info.time.average), AppTheme.colors.mediumContainer, AppTheme.colors.medium)
+            Badge(stringResource(Res.string.info_worst, info.time.worst), AppTheme.colors.hardContainer, AppTheme.colors.hard)
+            Badge(stringResource(Res.string.info_space, info.space), scheme.surfaceContainerHigh, scheme.onSurface)
+            when (info.stable) {
+                true -> Badge(stringResource(Res.string.info_stable), scheme.surfaceContainerHigh, scheme.onSurface)
+                false -> Badge(stringResource(Res.string.info_not_stable), scheme.surfaceContainerHigh, scheme.onSurface)
+                null -> Unit
+            }
         }
     }
 }

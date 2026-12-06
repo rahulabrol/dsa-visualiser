@@ -48,3 +48,10 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
 }
+
+// ContentFilesTest and StringsFileTest read composeApp's resources; rerun them when they change.
+tasks.named<Test>("jvmTest") {
+    inputs.dir(rootProject.file("composeApp/src/commonMain/composeResources"))
+        .withPropertyName("composeResources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

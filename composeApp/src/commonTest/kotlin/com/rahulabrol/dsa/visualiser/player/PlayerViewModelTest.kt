@@ -73,4 +73,11 @@ class PlayerViewModelTest {
         assertEquals(Speed.HALF, s.speed)
         assertTrue(BubbleSort.validate(s.trace.initial.values) == null)
     }
+
+    @Test
+    fun startsFromAGivenInputOrFallsBackToTheSample() {
+        assertEquals(listOf(3, 1, 2), PlayerViewModel(BubbleSort, input = listOf(3, 1, 2)).state.value.array.values)
+        val invalid = List(100) { it }
+        assertEquals(BubbleSort.sampleInput(), PlayerViewModel(BubbleSort, input = invalid).state.value.array.values)
+    }
 }

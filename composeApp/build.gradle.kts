@@ -51,10 +51,15 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.compose.ui.backhandler)
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.multiplatformSettings.noArg)
             implementation(projects.shared)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.multiplatformSettings.test)
         }
     }
 }
