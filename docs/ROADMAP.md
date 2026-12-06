@@ -1,7 +1,7 @@
 # Roadmap: DSA Visualiser
 
 **Goal:** a free app that anyone, anywhere, can use to learn DSA by watching algorithms run step by
-step and then practising them. It should work on a cheap phone, offline, in their own language.
+step and then practising them. It should work on a cheap phone, offline, for free.
 
 ## Where we are (review, Dec 2026)
 
@@ -70,7 +70,7 @@ step and then practising them. It should work on a cheap phone, offline, in thei
 - [ ] Unit tests and revision weeks across all units
 
 ### Phase 5: Reach and scale
-- [ ] Translations (Hindi, Spanish, Portuguese, Bengali, Indonesian, Arabic, ...) via community
+- English only (decided Dec 2026); no translations planned
 - [ ] Accessibility pass: TalkBack/VoiceOver narration of each step, colour-blind palette
 - [ ] PWA (installable and offline) for the web build
 - [ ] Distribution: Play Store, F-Droid, App Store
