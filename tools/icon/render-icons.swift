@@ -87,3 +87,5 @@ let web = "composeApp/src/webMain/resources"
 render("\(web)/favicon-32.png", size: 32, mask: .rounded)
 render("\(web)/apple-touch-icon.png", size: 180, mask: .none, opaque: true)
 render("\(web)/icon-512.png", size: 512, mask: .rounded)
+// README logo.
+render("docs/images/logo.png", size: 256, mask: .rounded)
