@@ -1,4 +1,8 @@
-# Visualiser
+<p align="center">
+  <img src="docs/images/logo.png" width="112" alt="Visualiser logo: a V made of a stroke and three dots">
+</p>
+
+<h1 align="center">Visualiser</h1>
 
 A free, open-source app for **learning computer science by watching it run step by step**, then
 practising it. The first course is Data Structures & Algorithms; system design, databases, AOSP
@@ -6,6 +10,21 @@ and more are planned. It runs on Android, iOS and the web from one Kotlin Multip
 codebase, works fully offline, and has no ads, no tracking and no login.
 
 > Status: early development (Phase 0). See [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/quick-sort.png" width="200" alt="Quick sort visualiser mid-run: bars being swapped, i, j and pivot pointers, the step explained in one sentence and the matching pseudocode line highlighted"><br><sub>Watch it run, step by step</sub></td>
+    <td align="center"><img src="docs/images/counting-sort-dark.png" width="200" alt="Counting sort in dark mode, with the count array under the bars"><br><sub>Helper arrays, dark mode</sub></td>
+    <td align="center"><img src="docs/images/today.png" width="200" alt="Today screen: day 1 of a 182-day plan with today's tasks"><br><sub>A day-by-day study plan</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/roadmap.png" width="200" alt="DSA roadmap: 15 units from Foundations to dynamic programming"><br><sub>The full DSA roadmap</sub></td>
+    <td align="center"><img src="docs/images/progress.png" width="200" alt="Progress screen: streak, study calendar and tasks done"><br><sub>Streak and study calendar</sub></td>
+    <td></td>
+  </tr>
+</table>
 
 ## Download
 - **Android:** grab the latest APK from [Releases](../../releases)
